@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stock List</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f5f7;
+    }
+
+    .sidebar {
+      width: 350px;
+      height: 100vh;
+      background: #ffffff;
+      border-right: 1px solid #ddd;
+      overflow-y: auto;
+    }
+
+    .sidebar h2 {
+      font-size: 18px;
+      padding: 15px;
+      margin: 0;
+      border-bottom: 1px solid #ddd;
+      background: #f9f9f9;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 12px 15px;
+      text-align: left;
+      font-size: 14px;
+    }
+
+    th {
+      background: #fafafa;
+      color: #555;
+      font-weight: 600;
+      border-bottom: 1px solid #ddd;
+    }
+
+    tr {
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    tr:hover {
+      background: #f1f7ff;
+    }
+
+    td.symbol {
+      color: #666;
+      font-weight: 500;
+    }
+
+    td.price {
+      text-align: right;
+      font-weight: bold;
+    }
+
+    td.change.positive {
+      color: green;
+      font-weight: 500;
+      text-align: right;
+    }
+
+    td.change.negative {
+      color: red;
+      font-weight: 500;
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <h2>Stock List</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Company</th>
+          <th>Symbol</th>
+          <th>Price</th>
+          <th>Change</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Apple Inc.</td>
+          <td class="symbol">AAPL</td>
+          <td class="price">150.54</td>
+          <td class="change positive">+0.5%</td>
+        </tr>
+        <tr>
+          <td>Alphabet Inc.</td>
+          <td class="symbol">GOOGL</td>
+          <td class="price">2800.66</td>
+          <td class="change negative">-1.2%</td>
+        </tr>
+        <tr>
+          <td>Amazon.com Inc.</td>
+          <td class="symbol">AMZN</td>
+          <td class="price">3401.46</td>
+          <td class="change positive">+2.1%</td>
+        </tr>
+        <tr>
+          <td>Microsoft Corp.</td>
+          <td class="symbol">MSFT</td>
+          <td class="price">299.35</td>
+          <td class="change negative">-0.3%</td>
+        </tr>
+        <tr>
+          <td>Deutsche Bank</td>
+          <td class="symbol">DB</td>
+          <td class="price">12.45</td>
+          <td class="change negative">-0.1%</td>
+        </tr>
+        <tr>
+          <td>HSBC Holdings</td>
+          <td class="symbol">HSBC</td>
+          <td class="price">30.67</td>
+          <td class="change positive">+0.5%</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</body>
+</html>

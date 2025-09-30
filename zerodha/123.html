@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zerodha Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            padding: 20px;
+            background: #f7f7f7;
+        }
+
+        .container {
+            display: flex;
+             gap: 20px; 
+        }
+
+        .table-wrapper {
+            flex: 1;
+            background: #fff;
+            border-radius: 6px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: center;
+        }
+
+        th,
+        td {
+            padding: 12px 8px;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #fafafa;
+            position: sticky;
+            top: 0;
+            z-index: 1;
+        }
+
+        .green {
+            color: green;
+            font-weight: bold;
+        }
+
+        .red {
+            color: red;
+            font-weight: bold;
+        }
+
+        .qty-btn {
+            padding: 2px 2px;
+            margin: 0 3px;
+            cursor: pointer;
+            border: none;
+            border-radius: 3px;
+            background: #ddd;
+        }
+
+        .qty-btn:hover {
+            background: #bbb;
+        }
+
+        input {
+            width: 80px;
+            text-align: right;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Instrument</th>
+                        <th>Change</th>
+                        <th>% Change</th>
+                        <th>LTP</th>
+                    </tr>
+                </thead>
+                <tbody id="leftBody"></tbody>
+            </table>
+        </div>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Instrument</th>
+                        <th>Qty.</th>
+                        <th>Avg.</th>
+                        <th>LTP</th>
+                        <th>P&amp;L</th>
+                        <th>% Chg.</th>
+                    </tr>
+                </thead>
+                <tbody id="rightBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const leftBody = document.getElementById("leftBody");
+        const rightBody = document.getElementById("rightBody");
+
+        leftBody.innerHTML = `
+<tr>
+    <td>NIFTY 50</td>
+    <td class="green">375.15</td>
+    <td class="green">1.48%</td>
+    <td><input type="number" value="25790.95"></td>
+    </tr>
+<tr>
+    <td>NIFTY SEP FUT</td>
+    <td class="green">301.10</td>
+    <td class="green">1.18%</td>
+    <td><input type="number" value="25790.20"></td>
+    </tr>
+<tr>
+    <td>ZYDUSLIFE NOV FUT</td><td class="green">0.80</td>
+    <td class="green">0.07%</td>
+    <td><input type="number" value="1069.70"></td>
+    </tr>
+<tr>
+    <td>USDINR 27th SEP FUT</td>
+    <td class="green">3.19</td>
+    <td class="green">3.84%</td>
+    <td><input type="number" value="86.19"></td>
+    </tr>
+<tr>
+    <td>CRUDEOIL OCT FUT</td>
+    <td class="green">13.00</td>
+    <td class="green">0.22%</td>
+    <td><input type="number" value="5976.00"></td>
+    </tr>
+<tr>
+    <td>USDINR 4th OCT FUT</td>
+    <td class="red">-83.52</td>
+    <td class="red">-100.00%</td>
+    <td><input type="number" value="0.0000"></td>
+    </tr>
+<tr>
+    <td>SENSEX SEP FUT</td>
+    <td class="green">909.55</td>
+    <td class="green">1.09%</td>
+    <td><input type="number" value="84346.45"></td>
+    </tr>
+`;
+
+        leftBody.querySelectorAll("tr").forEach(tr => {
+            tr.addEventListener("click", () => {
+                if (tr.dataset.added === "true") return;
+
+                const instr = tr.children[0].textContent;
+                const change = tr.children[2].textContent;
+                let ltp = parseFloat(tr.children[3].querySelector("input").value);
+                let qty = 0;
+                let avg = ltp;
+
+                const row = document.createElement("tr");
+                row.dataset.qty = qty;
+                row.dataset.avg = avg;
+
+                row.innerHTML = `
+        <td>NRML</td>
+        <td>${instr}</td>
+        <td>
+            <button class="qty-btn minus">-</button>
+            <span class="qty">${qty}</span>
+            <button class="qty-btn plus">+</button>
+        </td>
+        <td class="avg">${avg.toFixed(2)}</td>
+        <td class="ltp">${ltp.toFixed(2)}</td>
+        <td class="pl">0.00</td>
+        <td class="chg">0.00%</td>
+        `;
+
+                const qtySpan = row.querySelector(".qty");
+                const avgCell = row.querySelector(".avg");
+                const ltpCell = row.querySelector(".ltp");
+                const plCell = row.querySelector(".pl");
+                const chgCell = row.querySelector(".chg");
+
+                const minusBtn = row.querySelector(".minus");
+                const plusBtn = row.querySelector(".plus");
+
+                function updatePL() {
+                    let qtyVal = parseFloat(row.dataset.qty);
+                    let avgVal = parseFloat(row.dataset.avg);
+                    let ltpVal = parseFloat(ltpCell.textContent);
+                    let pl = (ltpVal - avgVal) * qtyVal;
+                    let chg = qtyVal ? (pl / avgVal) * 100 : 0;
+                    plCell.textContent = pl.toFixed(2);
+                    plCell.className = "pl " + (pl >= 0 ? "green" : "red");
+                    chgCell.textContent = chg.toFixed(2) + "%";
+                }
+
+                plusBtn.addEventListener("click", e => {
+                    e.stopPropagation();
+                    let qtyVal = parseFloat(row.dataset.qty);
+                    let avgVal = parseFloat(row.dataset.avg);
+                    let ltpVal = parseFloat(ltpCell.textContent);
+
+                    qtyVal++;
+                    avgVal = ((avgVal * (qtyVal - 1)) + ltpVal) / qtyVal;
+
+                    row.dataset.qty = qtyVal;
+                    row.dataset.avg = avgVal;
+                    qtySpan.textContent = qtyVal;
+                    avgCell.textContent = avgVal.toFixed(2);
+                    updatePL();
+                });
+
+                minusBtn.addEventListener("click", e => {
+                    e.stopPropagation();
+                    let qtyVal = parseFloat(row.dataset.qty);
+                    let avgVal = parseFloat(row.dataset.avg);
+                    if (qtyVal > 0) {
+                        qtyVal--;
+                        row.dataset.qty = qtyVal;
+                        row.dataset.avg = avgVal;
+                        qtySpan.textContent = qtyVal;
+                        updatePL();
+                    }
+                });
+
+                const input = tr.querySelector("input");
+                input.addEventListener("input", e => {
+                    let newLTP = parseFloat(e.target.value);
+                    ltpCell.textContent = newLTP.toFixed(2);
+
+                    let qtyVal = parseFloat(row.dataset.qty);
+                    let avgVal = parseFloat(row.dataset.avg);
+                    if (qtyVal > 0) {
+                        avgVal = (avgVal + newLTP) / qtyVal;
+                        row.dataset.avg = avgVal;
+                        avgCell.textContent = avgVal.toFixed(2);
+                    }
+                    updatePL();
+                });
+
+                rightBody.appendChild(row);
+                tr.dataset.added = "true";
+            });
+
+
+            const input = tr.querySelector("input");
+            input.addEventListener("click", e => e.stopPropagation());
+            input.addEventListener("focus", e => e.stopPropagation());
+        });
+    </script>
+</body>
+
+</html>

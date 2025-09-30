@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advanced Nail Designer</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f0f0f0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+}
+h1 { margin-bottom: 20px; }
+
+.container { display: flex; gap: 50px; }
+
+.nails { display: flex; flex-direction: column; gap: 15px; }
+
+.nail {
+    width: 100px;
+    height: 150px;
+    background: #fff;
+    border-radius: 20px;
+    border: 2px solid #ccc;
+    position: relative;
+    overflow: hidden;
+}
+
+.sticker-palette {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.sticker {
+    width: 50px;
+    height: 50px;
+    border: 2px solid #333;
+    border-radius: 10px;
+    cursor: grab;
+}
+
+.sticker img { width: 100%; height: 100%; object-fit: contain; }
+
+.sticker-on-nail {
+    position: absolute;
+    width: 60px;
+    height: 60px;
+    cursor: move;
+    transform-origin: center;
+}
+</style>
+</head>
+<body>
+
+<h1>Advanced Nail Designer</h1>
+
+<div class="container">
+    <div class="nails">
+        <div class="nail" id="nail1"></div>
+        <div class="nail" id="nail2"></div>
+        <div class="nail" id="nail3"></div>
+        <div class="nail" id="nail4"></div>
+        <div class="nail" id="nail5"></div>
+    </div>
+
+    <div class="sticker-palette">
+        <div class="sticker" data-img="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/Red_heart.svg/120px-Red_heart.svg.png" draggable="true"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/Red_heart.svg/120px-Red_heart.svg.png"></div>
+        <div class="sticker" data-img="https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Star_icon-72a7cf.svg/120px-Star_icon-72a7cf.svg.png" draggable="true"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Star_icon-72a7cf.svg/120px-Star_icon-72a7cf.svg.png"></div>
+        <div class="sticker" data-img="https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/Flower_icon.svg/120px-Flower_icon.svg.png" draggable="true"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/Flower_icon.svg/120px-Flower_icon.svg.png"></div>
+    </div>
+</div>
+
+<script>
+let draggedImgSrc = '';
+
+document.querySelectorAll('.sticker').forEach(sticker => {
+    sticker.addEventListener('dragstart', e => {
+        draggedImgSrc = sticker.getAttribute('data-img');
+    });
+});
+
+function makeStickerInteractive(img) {
+    let isDragging = false;
+    let startX, startY, currentX = 0, currentY = 0;
+    let currentRotation = 0;
+    let scale = 1;
+
+    img.addEventListener('mousedown', e => {
+        isDragging = true;
+        startX = e.clientX - currentX;
+        startY = e.clientY - currentY;
+    });
+
+    document.addEventListener('mousemove', e => {
+        if(!isDragging) return;
+        currentX = e.clientX - startX;
+        currentY = e.clientY - startY;
+        img.style.transform = `translate(${currentX}px, ${currentY}px) rotate(${currentRotation}deg) scale(${scale})`;
+    });
+
+    document.addEventListener('mouseup', e => {
+        isDragging = false;
+    });
+
+    // Rotate with right-click
+    img.addEventListener('contextmenu', e => {
+        e.preventDefault();
+        currentRotation += 15;
+        img.style.transform = `translate(${currentX}px, ${currentY}px) rotate(${currentRotation}deg) scale(${scale})`;
+    });
+
+    // Zoom with mouse wheel
+    img.addEventListener('wheel', e => {
+        e.preventDefault();
+        scale += e.deltaY * -0.001;
+        scale = Math.min(Math.max(0.3, scale), 3);
+        img.style.transform = `translate(${currentX}px, ${currentY}px) rotate(${currentRotation}deg) scale(${scale})`;
+    });
+}
+
+document.querySelectorAll('.nail').forEach(nail => {
+    nail.addEventListener('dragover', e => e.preventDefault());
+    nail.addEventListener('drop', e => {
+        e.preventDefault();
+        if(draggedImgSrc) {
+            const img = document.createElement('img');
+            img.src = draggedImgSrc;
+            img.classList.add('sticker-on-nail');
+            img.style.top = '50%';
+            img.style.left = '50%';
+            img.style.transform = 'translate(-50%, -50%)';
+            nail.appendChild(img);
+            makeStickerInteractive(img);
+            draggedImgSrc = '';
+        }
+    });
+});
+</script>
+
+</body>
+</html>

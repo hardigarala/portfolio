@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Pro Nail Customizer — Starter</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#fff7fb;
+    --accent:#ff4fa6;
+    --muted:#6b6b6b;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:Inter,system-ui,Arial,sans-serif;
+    background:var(--bg);
+    color:#222;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+  }
+
+  header{
+    padding:18px 20px;
+    display:flex;
+    gap:12px;
+    align-items:center;
+    justify-content:space-between;
+    background:linear-gradient(90deg,#ff98c6,#ff5fa2);
+    color:white;
+  }
+  header h1{margin:0;font-size:18px;letter-spacing:0.2px}
+  main{padding:18px;max-width:1100px;margin:20px auto;display:grid;grid-template-columns:1fr 380px;gap:18px}
+  @media (max-width:900px){main{grid-template-columns:1fr}}
+
+  /* Left: canvas + gallery */
+  .canvas-wrap{
+    background:linear-gradient(180deg,#fff,#ffeef6);
+    border-radius:14px;
+    padding:18px;
+    box-shadow:0 6px 20px rgba(0,0,0,0.08);
+  }
+
+  .hand-area{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+  }
+
+  /* Controls panel */
+  .panel{
+    background:white;
+    border-radius:12px;
+    padding:16px;
+    box-shadow:0 6px 20px rgba(0,0,0,0.06);
+    position:sticky;
+    top:20px;
+  }
+  .panel h3{margin:0 0 10px 0;font-size:16px}
+  .row{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+  label{font-size:13px;color:var(--muted)}
+  select,input[type=color],button{padding:10px;border-radius:8px;border:1px solid #eee;background:#fff;font-size:14px}
+  button{cursor:pointer;border:none;background:var(--accent);color:white;font-weight:600}
+  .small-btn{padding:8px 10px;border-radius:8px;background:#f5f5f5;color:#333;border:1px solid #eee}
+  .pattern-preview{width:42px;height:42px;border-radius:8px;border:1px solid #e6e6e6;display:flex;align-items:center;justify-content:center;font-size:12px}
+  .shape-btn{padding:8px 10px;border-radius:8px;background:#fff;border:1px solid #eee;cursor:pointer}
+
+  .selected-indicator{
+    display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--accent);
+    margin-left:8px;vertical-align:middle;
+  }
+
+  /* simple footer */
+  footer{max-width:1100px;margin:12px auto;text-align:center;color:#888;font-size:13px}
+
+  /* Nail highlight when selected */
+  .nail-selected{stroke:#ff5fa2;stroke-width:3;stroke-linejoin:round}
+
+  /* small helpers */
+  .muted{color:var(--muted);font-size:13px}
+  .flex-col{display:flex;flex-direction:column}
+  .gap-8{gap:8px}
+</style>
+</head>
+<body>
+
+<header>
+  <div style="display:flex;align-items:center;gap:12px">
+    <div style="width:44px;height:44px;border-radius:10px;background:white;display:flex;align-items:center;justify-content:center;color:var(--accent);font-weight:700">NA</div>
+    <div>
+      <h1 style="font-size:16px;margin-bottom:2px">NailsJail — Pro Customizer (Starter)</h1>
+      <div style="font-size:12px;opacity:0.95">Realistic SVG hand • Patterns • Gradients • Download</div>
+    </div>
+  </div>
+
+  <nav style="display:flex;gap:10px;align-items:center">
+    <a href="#gallery" style="color:white;text-decoration:none;font-weight:600">Gallery</a>
+    <a href="#customizer" style="color:white;opacity:0.9;text-decoration:none">Customizer</a>
+    <a href="#booking" style="color:white;opacity:0.9;text-decoration:none">Booking</a>
+  </nav>
+</header>
+
+<main>
+  <!-- LEFT: visual canvas -->
+  <section class="canvas-wrap">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <div>
+        <strong>Preview</strong>
+        <div class="muted">Click nails to select — or use Apply to all</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="small-btn" id="applyAllBtn" title="Apply changes to all nails">Apply to all</button>
+        <button class="small-btn" id="resetBtn" title="Reset design">Reset</button>
+      </div>
+    </div>
+
+    <div class="hand-area">
+      <!-- The SVG has three groups for shapes: short / medium / long.
+           Each group contains five path elements named nail-1 .. nail-5.
+           Only one group is visible at a time. -->
+      <div id="svgContainer" style="width:340px;height:420px">
+        <svg id="handSVG" viewBox="0 0 340 420" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+
+          <!-- Patterns and gradients definitions -->
+          <defs>
+            <!-- gradient -->
+            <linearGradient id="shineGrad" x1="0" x2="1">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.7"/>
+              <stop offset="60%" stop-color="#ffffff" stop-opacity="0.2"/>
+            </linearGradient>
+
+            <!-- stripe pattern -->
+            <pattern id="stripes" patternUnits="userSpaceOnUse" width="8" height="8" patternTransform="rotate(45)">
+              <rect width="4" height="8" fill="white" opacity="0.5"></rect>
+            </pattern>
+
+            <!-- glitter-like dots -->
+            <pattern id="glitter" width="6" height="6" patternUnits="userSpaceOnUse">
+              <rect width="6" height="6" fill="transparent"></rect>
+              <circle cx="2" cy="2" r="0.9" fill="white" />
+              <circle cx="4" cy="4" r="0.7" fill="white" />
+            </pattern>
+
+            <!-- simple floral-ish pattern -->
+            <pattern id="floral" width="20" height="20" patternUnits="userSpaceOnUse">
+              <circle cx="6" cy="6" r="2" fill="white" opacity="0.9"></circle>
+              <circle cx="14" cy="14" r="1.6" fill="white" opacity="0.9"></circle>
+              <path d="M0 10 q6 -6 12 0" stroke="white" stroke-width="1" fill="none" opacity="0.4"></path>
+            </pattern>
+
+            <!-- subtle gloss overlay to make nails look shiny -->
+            <linearGradient id="nailGloss" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.7"/>
+              <stop offset="35%" stop-color="#ffffff" stop-opacity="0.15"/>
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+
+          <!-- simple wrist/hand background (fill) -->
+          <g id="handBase">
+            <path d="M45 350 C30 320 32 260 70 230 C110 200 140 200 160 180 C180 160 200 160 230 170 C250 176 280 190 300 220 C320 250 315 310 290 345 C260 390 100 390 45 350" fill="#f5d8e6" stroke="#e9c7dd" stroke-width="1"/>
+          </g>
+
+          <!-- SHAPE GROUP: SHORT -->
+          <g id="short" data-shape="short">
+            <!-- each nail path: for demo they're simple rounded rectangles approximated as paths -->
+            <g id="short-group" transform="translate(25,40)">
+              <!-- Thumb (nail-1) -->
+              <path id="nail-1" class="nail" d="M20 240 q12 -6 24 0 q6 3 6 12 v18 q0 8 -8 10 q-18 5 -40 0 q-8 -2 -8 -12 v-10 q0 -10 6 -18 q10 -10 20 -10 z" fill="#ffccdd" stroke="rgba(0,0,0,0.06)"/>
+              <!-- Index (nail-2) -->
+              <path id="nail-2" class="nail" d="M110 150 q18 -8 36 0 q8 4 8 14 v26 q0 10 -10 12 q-30 6 -60 0 q-10 -2 -10 -12 v-20 q0 -12 8 -28 q12 -12 28 -12 z" fill="#ffccdd" stroke="rgba(0,0,0,0.06)"/>
+              <!-- Middle (nail-3) -->
+              <path id="nail-3" class="nail" d="M150 70 q18 -6 36 0 q10 4 10 16 v28 q0 10 -10 14 q-34 8 -68 0 q-10 -3 -10 -14 v-24 q0 -12 8 -24 q14 -10 34 -10 z" fill="#ffccdd" stroke="rgba(0,0,0,0.06)"/>
+              <!-- Ring (nail-4) -->
+              <path id="nail-4" class="nail" d="M210 125 q12 -6 30 0 q8 4 8 14 v26 q0 10 -10 12 q-28 6 -56 0 q-10 -2 -10 -12 v-20 q0 -12 8 -24 q12 -12 30 -12 z" fill="#ffccdd" stroke="rgba(0,0,0,0.06)"/>
+              <!-- Pinky (nail-5) -->
+              <path id="nail-5" class="nail" d="M260 200 q12 -6 26 0 q6 3 6 12 v18 q0 8 -8 10 q-18 5 -36 0 q-8 -2 -8 -12 v-10 q0 -10 6 -18 q10 -10 14 -12 z" fill="#ffccdd" stroke="rgba(0,0,0,0.06)"/>
+            </g>
+          </g>
+
+          <!-- SHAPE GROUP: MEDIUM (hidden by default) -->
+          <g id="medium" data-shape="medium" style="display:none">
+            <g transform="translate(25,40)">
+              <path id="nail-1-m" class="nail" d="M20 238 q18 -8 36 0 q8 4 8 14 v22 q0 12 -10 14 q-36 6 -72 0 q-12 -2 -12 -14 v-12 q0 -12 8 -22 q14 -12 30 -12 z" fill="#ffccdd" stroke="rgba(0,0,0,0.06)"/>
+              <path id="nail-2-m" class="nail" d="M110 140 q20 -8 40 0 q10 4 10 16 v30 q0 12 -12 16 q-40 8 -80 0 q-12 -3 -12 -16 v-24 q0 -14 10 -28 q16 -12 34 -12 z" fill="#ffccdd" stroke="rgba(0,0,0,0.06)"/>
+              <path id="nail-3-m" class="nail" d="M150 50 q22 -8 44 0 q12 4 12 18 v34 q0 14 -12 18 q-44 10 -88 0 q-12 -4 -12 -18 v-28 q0 -16 10 -28 q18 -12 36 -12 z" fill="#ffccdd" stroke="rgba(0,0,0,0.06)"/>
+              <path id="nail-4-m" class="nail" d="M210 115 q18 -8 36 0 q10 4 10 16 v30 q0 12 -12 16 q-40 8 -80 0 q-12 -3 -12 -16 v-24 q0 -14 10 -28 q16 -12 34 -12 z" fill="#ffccdd" stroke="rgba(0,0,0,0.06)"/>
+              <path id="nail-5-m" class="nail" d="M260 195 q18 -8 36 0 q8 4 8 14 v22 q0 12 -10 14 q-36 6 -72 0 q-12 -2 -12 -14 v-12 q0 -12 8 -22 q14 -12 30 -12 z" fill="#ffccdd" stroke="rgba(0,0,0,0.06)"/>
+            </g>
+          </g>
+
+          <!-- SHAPE GROUP: LONG (hidden by default) -->
+          <g id="long" data-shape="long" style="display:none">
+            <g transform="translate(25,40)">
+              <path id="nail-1-l" class="nail" d="M20 236 q20 -10 42 0 q10 5 10 18 v26 q0 14 -14 18 q-48 8 -96 0 q-14 -3 -14 -18 v-14 q0 -14 12 -26 q18 -14 30 -18 z" fill="#ffccdd" stroke="rgba(0,0,0,0.06)"/>
+              <path id="nail-2-l" class="nail" d="M110 130 q24 -12 48 0 q12 5 12 20 v36 q0 16 -16 20 q-56 10 -112 0 q-16 -4 -16 -20 v-28 q0 -18 12 -32 q20 -14 36 -14 z" fill="#ffccdd" stroke="rgba(0,0,0,0.06)"/>
+              <path id="nail-3-l" class="nail" d="M150 40 q26 -12 52 0 q14 6 14 22 v40 q0 18 -18 22 q-64 12 -128 0 q-18 -5 -18 -22 v-32 q0 -20 14 -34 q22 -14 44 -14 z" fill="#ffccdd" stroke="rgba(0,0,0,0.06)"/>
+              <path id="nail-4-l" class="nail" d="M210 105 q24 -12 48 0 q12 5 12 20 v36 q0 16 -16 20 q-56 10 -112 0 q-16 -4 -16 -20 v-28 q0 -18 12 -32 q20 -14 36 -14 z" fill="#ffccdd" stroke="rgba(0,0,0,0.06)"/>
+              <path id="nail-5-l" class="nail" d="M260 190 q20 -10 42 0 q10 5 10 18 v26 q0 14 -14 18 q-48 8 -96 0 q-14 -3 -14 -18 v-14 q0 -14 12 -26 q18 -14 30 -18 z" fill="#ffccdd" stroke="rgba(0,0,0,0.06)"/>
+            </g>
+          </g>
+
+          <!-- glossy overlay on top of everything to add shine -->
+          <g id="glossOverlay" pointer-events="none">
+            <rect x="24" y="36" width="292" height="340" rx="32" fill="url(#nailGloss)" opacity="0.1"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT: controls -->
+  <aside>
+    <div class="panel">
+      <h3>Customize Nails</h3>
+
+      <div class="row">
+        <label>Selected:</label>
+        <div id="selectedLabel" class="muted">None <span id="selectedDot" style="display:none" class="selected-indicator"></span></div>
+      </div>
+
+      <div class="row">
+        <label for="colorPicker">Color</label>
+        <input id="colorPicker" type="color" value="#ff6fa6">
+      </div>
+
+      <div class="row">
+        <label for="applyMode">Apply mode</label>
+        <select id="applyMode">
+          <option value="single">Single selected</option>
+          <option value="all">All nails</option>
+        </select>
+      </div>
+
+      <div style="margin-top:6px;margin-bottom:8px" class="row">
+        <label>Pattern</label>
+        <div style="display:flex;gap:8px">
+          <button class="pattern-preview" data-pattern="none" title="None">None</button>
+          <button class="pattern-preview" data-pattern="glitter" title="Glitter">Glit</button>
+          <button class="pattern-preview" data-pattern="stripes" title="Stripes">Strp</button>
+          <button class="pattern-preview" data-pattern="floral" title="Floral">Flrl</button>
+          <button class="pattern-preview" data-pattern="gradient" title="Gradient">Grad</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <label>Shape</label>
+        <div style="display:flex;gap:8px">
+          <button class="shape-btn" data-shape="short">Short</button>
+          <button class="shape-btn" data-shape="medium">Medium</button>
+          <button class="shape-btn" data-shape="long">Long</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <label>Rotate preview</label>
+        <input type="range" id="rotateRange" min="-25" max="25" value="0" />
+      </div>
+
+      <div style="margin-top:12px;display:flex;gap:8px">
+        <button id="downloadBtn" style="flex:1">Download PNG</button>
+        <button id="exportSVG" class="small-btn">Export SVG</button>
+      </div>
+
+      <div style="margin-top:12px" class="muted">Tip: Click a nail on the hand to edit it. Use "Apply to all" button to copy style across nails.</div>
+    </div>
+  </aside>
+</main>
+
+<footer>&copy; <strong>NailsJail</strong> Starter • Demo • Built with SVG & JS</footer>
+
+<script>
+/* ---------- Starter JS for interactivity ---------- */
+
+const handSVG = document.getElementById('handSVG');
+const colorPicker = document.getElementById('colorPicker');
+const applyMode = document.getElementById('applyMode');
+const selectedLabel = document.getElementById('selectedLabel');
+const selectedDot = document.getElementById('selectedDot');
+const applyAllBtn = document.getElementById('applyAllBtn');
+const resetBtn = document.getElementById('resetBtn');
+const rotateRange = document.getElementById('rotateRange');
+const downloadBtn = document.getElementById('downloadBtn');
+const exportSVG = document.getElementById('exportSVG');
+
+let currentShape = 'short'; // short / medium / long
+let selectedNail = null; // id of selected nail in current group (e.g., 'nail-3')
+let currentPattern = 'none';
+
+// Helper: get active nail elements (the 5 nails in the current visible group)
+function getActiveNails(){
+  const group = document.querySelector(`#${currentShape} .nail`) ? document.querySelectorAll(`#${currentShape} .nail`) : document.querySelectorAll(`#${currentShape} .nail`);
+  // above works because each nail has class "nail" within the group
+  return Array.from(document.querySelectorAll(`#${currentShape} .nail`));
+}
+
+// Attach click listeners to nails (delegation)
+function attachNailListeners(){
+  // remove existing highlights
+  document.querySelectorAll('.nail').forEach(el => {
+    el.style.cursor = 'pointer';
+    el.classList.remove('nail-selected');
+    el.onclick = (e) => {
+      // Normalize id to base id (nail-1 etc) across groups
+      // each path id either nail-1, nail-2 ... or nail-3-m etc; we'll map by index
+      const group = e.target.ownerSVGElement || handSVG;
+      // determine index via parent's childNodes scanning (reliable approach:)
+      const target = e.target;
+      const groupEl = target.closest('g[data-shape]') || target.parentElement.closest('g');
+      // we will set selectedNail to index (1..5)
+      const nails = Array.from(groupEl.querySelectorAll('.nail'));
+      const idx = nails.indexOf(target) + 1;
+      if(idx>0){
+        selectedNail = 'nail-' + idx;
+        selectedLabel.innerHTML = `Nail ${idx} <span id="selectedDot" class="selected-indicator"></span>`;
+        // highlight selection (clear previous)
+        document.querySelectorAll('.nail').forEach(n=>n.classList.remove('nail-selected'));
+        // highlight all nails with same position across groups (visual consistency)
+        document.querySelectorAll(`[id^="nail-${idx}"]`).forEach(n => n.classList.add('nail-selected'));
+      }
+    };
+  });
+}
+
+// initialize listeners for every visible group and hidden groups so clicking works after shape swap
+attachNailListeners();
+
+// change color handler
+colorPicker.addEventListener('input', () => {
+  const color = colorPicker.value;
+  applyFillToTarget(color, currentPattern);
+});
+
+// pattern selection
+document.querySelectorAll('.pattern-preview').forEach(btn=>{
+  btn.addEventListener('click', ()=> {
+    document.querySelectorAll('.pattern-preview').forEach(b=>b.style.outline='none');
+    btn.style.outline='3px solid rgba(255,95,162,0.15)';
+    currentPattern = btn.dataset.pattern;
+    const color = colorPicker.value;
+    applyFillToTarget(color, currentPattern);
+  });
+});
+
+// shape buttons
+document.querySelectorAll('.shape-btn').forEach(btn=>{
+  btn.addEventListener('click', () => {
+    const s = btn.dataset.shape;
+    if(s === currentShape) return;
+    // hide old, show new
+    document.getElementById(currentShape).style.display = 'none';
+    document.getElementById(s).style.display = 'inline';
+    currentShape = s;
+    // clear selection highlight (but keep selection mapped by index if any)
+    document.querySelectorAll('.nail-selected').forEach(n=>n.classList.remove('nail-selected'));
+    // reattach listeners (IDs exist for each group)
+    attachNailListeners();
+  });
+});
+
+// apply to selected or all
+applyAllBtn.addEventListener('click', () => {
+  const color = colorPicker.value;
+  // apply to all nails across groups for uniformity
+  applyFillToAll(color, currentPattern);
+});
+
+// reset design
+resetBtn.addEventListener('click', () => {
+  // reset color to default
+  colorPicker.value = '#ff6fa6';
+  currentPattern = 'none';
+  document.querySelectorAll('.pattern-preview').forEach(b=>b.style.outline='none');
+  // clear fills back to base color and remove stroke highlight
+  ['short','medium','long'].forEach(shape=>{
+    document.querySelectorAll(`#${shape} .nail`).forEach(n=>{
+      n.style.fill = '#ffccdd';
+      n.style.stroke = 'rgba(0,0,0,0.06)';
+      n.style.removeProperty('fill-opacity');
+      n.classList.remove('nail-selected');
+      n.style.removeProperty('fill');
+    });
+  });
+  selectedNail = null;
+  selectedLabel.textContent = 'None';
+});
+
+// rotate preview
+rotateRange.addEventListener('input', () => {
+  const val = rotateRange.value;
+  document.getElementById('svgContainer').style.transform = `rotate(${val}deg)`;
+});
+
+// export svg raw
+exportSVG.addEventListener('click', () => {
+  const svgEl = document.getElementById('handSVG');
+  const serializer = new XMLSerializer();
+  let source = serializer.serializeToString(svgEl);
+  // add necessary namespaces
+  if(!source.match(/^<svg[^>]+xmlns="http\:\/\/www\.w3\.org\/2000\/svg"/)){
+    source = source.replace(/^<svg/, '<svg xmlns="http://www.w3.org/2000/svg"');
+  }
+  if(!source.match(/^<svg[^>]+"http\:\/\/www\.w3\.org\/1999\/xlink"/)){
+    source = source.replace(/^<svg/, '<svg xmlns:xlink="http://www.w3.org/1999/xlink"');
+  }
+  // add XML declaration
+  const svgBlob = new Blob([source], {type: 'image/svg+xml;charset=utf-8'});
+  const url = URL.createObjectURL(svgBlob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'nail-design.svg';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+});
+
+// download PNG: serialize svg, draw onto canvas, download
+downloadBtn.addEventListener('click', async () => {
+  const svgEl = document.getElementById('handSVG');
+  const serializer = new XMLSerializer();
+  let source = serializer.serializeToString(svgEl);
+
+  if(!source.match(/^<svg[^>]+xmlns="http\:\/\/www\.w3\.org\/2000\/svg"/)){
+    source = source.replace(/^<svg/, '<svg xmlns="http://www.w3.org/2000/svg"');
+  }
+  if(!source.match(/^<svg[^>]+"http\:\/\/www\.w3\.org\/1999\/xlink"/)){
+    source = source.replace(/^<svg/, '<svg xmlns:xlink="http://www.w3.org/1999/xlink"');
+  }
+
+  // Inline styles: some browsers may need computed styles; for this starter we keep inline fills already set by JS.
+  const svgBlob = new Blob([source], {type: 'image/svg+xml;charset=utf-8'});
+  const url = URL.createObjectURL(svgBlob);
+
+  const img = new Image();
+  img.onload = function(){
+    const canvas = document.createElement('canvas');
+    // scale up a bit for decent resolution
+    const scale = 2;
+    canvas.width = img.width * scale;
+    canvas.height = img.height * scale;
+    const ctx = canvas.getContext('2d');
+    // fill bg to match page
+    ctx.fillStyle = '#fff7fb';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    // download
+    const png = canvas.toDataURL('image/png');
+    const a = document.createElement('a');
+    a.href = png;
+    a.download = 'nail-design.png';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
+  img.onerror = function(e){
+    alert('Error generating image. Try Export SVG instead.');
+    URL.revokeObjectURL(url);
+  };
+  img.src = url;
+});
+
+// apply fill to either selected nails (single) or all nails
+function applyFillToTarget(color, pattern){
+  const mode = applyMode.value;
+  if(mode === 'all'){
+    applyFillToAll(color, pattern);
+    return;
+  }
+  // single mode
+  if(!selectedNail){
+    // no selection - quick hint
+    selectedLabel.textContent = 'No nail selected — click a nail first';
+    selectedLabel.style.color = '#b02a55';
+    setTimeout(()=>{ selectedLabel.style.color = ''; if(!selectedNail) selectedLabel.textContent = 'None' },1500);
+    return;
+  }
+  // find the index from selectedNail ("nail-3")
+  const idx = selectedNail.split('-')[1];
+  // apply across groups for consistency
+  ['short','medium','long'].forEach(shape=>{
+    const el = document.querySelector(`#${shape} [id^="nail-${idx}"]`);
+    if(el){
+      setFill(el, color, pattern);
+    }
+  });
+}
+
+// apply to all nails across current shape (and mirror to other shapes)
+function applyFillToAll(color, pattern){
+  // for each nail index 1..5 apply across groups
+  for(let i=1;i<=5;i++){
+    ['short','medium','long'].forEach(shape=>{
+      const el = document.querySelector(`#${shape} [id^="nail-${i}"]`);
+      if(el) setFill(el, color, pattern);
+    });
+  }
+}
+
+// set fill style for a nail element
+function setFill(el, color, pattern){
+  // priority: gradient / custom patterns / plain color
+  if(pattern === 'gradient'){
+    // create a temporary gradient id per element to avoid collisions
+    // we'll use the existing 'shineGrad' as overlay via background blend technique isn't available in pure SVG fill,
+    // so simulate by a simple two-stop linearGradient and assign unique id
+    const gid = 'grad-' + Math.random().toString(36).slice(2,9);
+    const defs = handSVG.querySelector('defs');
+    const lg = document.createElementNS('http://www.w3.org/2000/svg','linearGradient');
+    lg.setAttribute('id', gid);
+    lg.setAttribute('x1','0'); lg.setAttribute('x2','1');
+    const s1 = document.createElementNS('http://www.w3.org/2000/svg','stop');
+    s1.setAttribute('offset','0%'); s1.setAttribute('stop-color',color); s1.setAttribute('stop-opacity','1');
+    const s2 = document.createElementNS('http://www.w3.org/2000/svg','stop');
+    s2.setAttribute('offset','100%'); s2.setAttribute('stop-color','#ffffff'); s2.setAttribute('stop-opacity','0.2');
+    lg.appendChild(s1); lg.appendChild(s2);
+    defs.appendChild(lg);
+    el.setAttribute('fill', `url(#${gid})`);
+    el.style.fillOpacity = 1;
+    // overlay gloss by adding small white path? we rely on Gloss overlay defined above
+    return;
+  }
+
+  if(pattern === 'glitter'){
+    el.setAttribute('fill', color);
+    el.style.fillOpacity = 1;
+    // overlay glitter pattern via pattern id mixing: we use pattern as mask by overlaying a white pattern with low opacity
+    // Achieve by adding an extra tiny pattern rectangle on top: easier approach => use stroke-dash? we'll simulate by adding a pattern fill as mix:
+    // Set fill to color, then add an extra attribute that signals pattern: create a duplicate element overlay
+    applySVGPatternOverlay(el, 'glitter');
+    return;
+  }
+
+  if(pattern === 'stripes'){
+    el.setAttribute('fill', color);
+    el.style.fillOpacity = 1;
+    applySVGPatternOverlay(el, 'stripes');
+    return;
+  }
+
+  if(pattern === 'floral'){
+    el.setAttribute('fill', color);
+    el.style.fillOpacity = 1;
+    applySVGPatternOverlay(el, 'floral');
+    return;
+  }
+
+  // default: plain color
+  el.setAttribute('fill', color);
+  el.style.removeProperty('fill-opacity');
+  removeAnyOverlay(el);
+}
+
+// overlay helper: place a copy of nail path on top using pattern fill with low opacity
+function applySVGPatternOverlay(el, patternId){
+  // remove existing overlay for this nail if any
+  removeAnyOverlay(el);
+
+  // create overlay path
+  const overlay = el.cloneNode(true);
+  // generate unique overlay id
+  overlay.setAttribute('data-overlay','true');
+  overlay.setAttribute('data-overlay-for', el.id);
+  overlay.style.pointerEvents = 'none';
+  overlay.setAttribute('fill', `url(#${patternId})`);
+  overlay.setAttribute('fill-opacity', '0.45');
+  overlay.setAttribute('filter','');
+  // append overlay in same parent (group)
+  el.parentNode.appendChild(overlay);
+}
+
+// remove overlay for a given nail element (remove any sibling with data-overlay-for matching)
+function removeAnyOverlay(el){
+  const siblings = Array.from(el.parentNode.querySelectorAll('[data-overlay="true"]'));
+  siblings.forEach(s=> {
+    if(s.getAttribute('data-overlay-for') === el.id){
+      s.remove();
+    }
+  });
+}
+
+// At load: attach listeners for nails across all shape groups
+['short','medium','long'].forEach(shape=>{
+  const group = document.getElementById(shape);
+  if(!group) return;
+  group.querySelectorAll('.nail').forEach(nEl=>{
+    // ensure pointer cursor
+    nEl.style.cursor='pointer';
+    // clicking a nail sets selection independent of shape
+    nEl.addEventListener('click', (ev)=>{
+      // compute index by examining id name (nail-3 or nail-3-m etc). We'll map to the numeric portion in the id attribute.
+      const id = nEl.id;
+      // extract trailing number
+      const match = id.match(/nail-(\d)/);
+      if(match){
+        const idx = match[1];
+        selectedNail = 'nail-' + idx;
+        // visual highlight reset
+        document.querySelectorAll('.nail-selected').forEach(x=>x.classList.remove('nail-selected'));
+        // apply highlight to all nails of that index across groups
+        ['short','medium','long'].forEach(sh=>{
+          const el = document.querySelector(`#${sh} [id^="nail-${idx}"]`);
+          if(el) el.classList.add('nail-selected');
+        });
+        selectedLabel.innerHTML = `Nail ${idx} <span class="selected-indicator"></span>`;
+      }
+      ev.stopPropagation();
+    });
+  });
+});
+
+// click empty area to deselect
+document.getElementById('svgContainer').addEventListener('click', (e)=>{
+  if(e.target.closest('.nail')) return;
+  selectedNail = null;
+  document.querySelectorAll('.nail-selected').forEach(x=>x.classList.remove('nail-selected'));
+  selectedLabel.textContent = 'None';
+});
+
+// initial: set default look for all nails (color)
+applyFillToAll(colorPicker.value, 'none');
+
+</script>
+
+</body>
+</html>
