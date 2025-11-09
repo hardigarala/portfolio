@@ -1,0 +1,2317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JobConnect - Find Your Dream Job</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://unpkg.com/react@17/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@17/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --secondary: #64748b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --light: #f8fafc;
+            --dark: #1e293b;
+            --gray: #94a3b8;
+            --light-gray: #e2e8f0;
+            --border: #cbd5e1;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f1f5f9;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Header Styles */
+        header {
+            background-color: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+        }
+        
+        .logo i {
+            font-size: 1.8rem;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .nav-links a {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+        
+        .nav-actions {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            border-radius: 5px;
+            border: none;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+        }
+        
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+        }
+        
+        .btn-outline:hover {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+        
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+        
+        .btn-warning {
+            background-color: var(--warning);
+            color: white;
+        }
+        
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, var(--primary), #1e40af);
+            color: white;
+            padding: 80px 0;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto 30px;
+        }
+        
+        .search-bar {
+            display: flex;
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        .search-bar input {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            outline: none;
+            font-size: 1rem;
+        }
+        
+        .search-bar button {
+            padding: 0 25px;
+            background: var(--primary-dark);
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        
+        /* Section Styles */
+        .section {
+            padding: 60px 0;
+        }
+        
+        .section-title {
+            font-size: 2rem;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        /* Job Listings */
+        .job-listings {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 30px;
+        }
+        
+        .filters {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            height: fit-content;
+        }
+        
+        .filter-group {
+            margin-bottom: 20px;
+        }
+        
+        .filter-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: block;
+        }
+        
+        .filter-options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .filter-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .jobs-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .job-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s;
+        }
+        
+        .job-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .job-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+        
+        .job-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+        
+        .job-company {
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+        
+        .job-location {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        .job-type {
+            background: var(--light);
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .job-description {
+            margin-bottom: 15px;
+            color: var(--secondary);
+        }
+        
+        .job-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .job-posted {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        /* Job Detail */
+        .job-detail {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .job-detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .job-detail-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        
+        .job-detail-company {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .job-meta {
+            display: flex;
+            gap: 20px;
+            margin-top: 15px;
+        }
+        
+        .job-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: var(--gray);
+        }
+        
+        .job-detail-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+        }
+        
+        .job-description-section {
+            margin-bottom: 25px;
+        }
+        
+        .job-description-section h3 {
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+        }
+        
+        .job-requirements {
+            list-style-type: disc;
+            margin-left: 20px;
+        }
+        
+        .job-requirements li {
+            margin-bottom: 8px;
+        }
+        
+        .job-sidebar {
+            background: var(--light);
+            padding: 25px;
+            border-radius: 10px;
+            height: fit-content;
+        }
+        
+        .sidebar-section {
+            margin-bottom: 25px;
+        }
+        
+        .sidebar-section h3 {
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+        
+        .company-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .company-logo {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+        
+        /* Dashboard */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 30px;
+        }
+        
+        .dashboard-sidebar {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+        
+        .dashboard-menu {
+            list-style: none;
+        }
+        
+        .dashboard-menu-item {
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .dashboard-menu-item:hover, .dashboard-menu-item.active {
+            background: var(--light);
+            color: var(--primary);
+        }
+        
+        .dashboard-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .dashboard-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: var(--light);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        
+        .stat-label {
+            color: var(--gray);
+        }
+        
+        /* Forms */
+        .form-container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        textarea.form-control {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        /* Application Form */
+        .application-form {
+            max-width: 700px;
+        }
+        
+        .upload-area {
+            border: 2px dashed var(--border);
+            border-radius: 5px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+        
+        .upload-area:hover {
+            border-color: var(--primary);
+        }
+        
+        .upload-icon {
+            font-size: 2rem;
+            color: var(--gray);
+            margin-bottom: 10px;
+        }
+        
+        /* Authentication Modal */
+        .auth-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+        
+        .auth-modal.open {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .auth-container {
+            background: white;
+            width: 100%;
+            max-width: 500px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .auth-header {
+            padding: 20px;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .auth-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .auth-tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            background: var(--light);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+        }
+        
+        .auth-tab.active {
+            background: white;
+            border-bottom-color: var(--primary);
+            font-weight: 600;
+        }
+        
+        .auth-form {
+            padding: 30px;
+            display: none;
+        }
+        
+        .auth-form.active {
+            display: block;
+        }
+        
+        /* Tables */
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .table th, .table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .table th {
+            background: var(--light);
+            font-weight: 600;
+        }
+        
+        .table tr:hover {
+            background: var(--light);
+        }
+        
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .status-pending {
+            background: #fef3c7;
+            color: #d97706;
+        }
+        
+        .status-approved {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .status-rejected {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+        
+        /* Footer */
+        footer {
+            background: var(--dark);
+            color: white;
+            padding: 60px 0 30px;
+            margin-top: 60px;
+        }
+        
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        
+        .footer-section h3 {
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+        }
+        
+        .footer-links {
+            list-style: none;
+        }
+        
+        .footer-links li {
+            margin-bottom: 10px;
+        }
+        
+        .footer-links a {
+            color: var(--gray);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        .footer-links a:hover {
+            color: white;
+        }
+        
+        .social-links {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .social-links a {
+            color: white;
+            font-size: 1.2rem;
+        }
+        
+        .copyright {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--gray);
+        }
+        
+        /* Overlay */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+        
+        .overlay.open {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        /* Mobile Responsiveness */
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+            
+            .job-listings, .job-detail-content, .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .filters {
+                order: 2;
+            }
+            
+            .jobs-grid {
+                order: 1;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .job-header, .job-footer {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .job-meta {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // Sample job data
+        const jobsData = [
+            {
+                id: 1,
+                title: "Frontend Developer",
+                company: "TechCorp Inc.",
+                location: "San Francisco, CA",
+                type: "Full-time",
+                salary: "$90,000 - $120,000",
+                description: "We are looking for a skilled Frontend Developer to join our team. You will be responsible for building responsive web applications using modern JavaScript frameworks.",
+                requirements: [
+                    "3+ years of experience with React.js",
+                    "Proficiency in HTML, CSS, and JavaScript",
+                    "Experience with responsive design",
+                    "Familiarity with version control systems"
+                ],
+                responsibilities: [
+                    "Develop new user-facing features",
+                    "Build reusable components and front-end libraries",
+                    "Optimize applications for maximum speed and scalability",
+                    "Collaborate with back-end developers and web designers"
+                ],
+                posted: "2023-06-15",
+                applications: 24
+            },
+            {
+                id: 2,
+                title: "UX/UI Designer",
+                company: "Creative Solutions",
+                location: "New York, NY",
+                type: "Full-time",
+                salary: "$75,000 - $95,000",
+                description: "Join our design team to create beautiful and intuitive user interfaces for our digital products.",
+                requirements: [
+                    "Bachelor's degree in Design or related field",
+                    "Proficiency in design tools like Figma or Sketch",
+                    "Strong portfolio demonstrating design process",
+                    "Understanding of user-centered design principles"
+                ],
+                responsibilities: [
+                    "Create wireframes, prototypes, and high-fidelity designs",
+                    "Conduct user research and usability testing",
+                    "Collaborate with product managers and developers",
+                    "Maintain and evolve our design system"
+                ],
+                posted: "2023-06-20",
+                applications: 18
+            },
+            {
+                id: 3,
+                title: "Data Scientist",
+                company: "DataWorks",
+                location: "Remote",
+                type: "Full-time",
+                salary: "$110,000 - $140,000",
+                description: "We're seeking a Data Scientist to analyze complex datasets and build predictive models to drive business decisions.",
+                requirements: [
+                    "Master's degree in Data Science, Statistics, or related field",
+                    "Experience with Python and data science libraries",
+                    "Knowledge of machine learning algorithms",
+                    "Strong statistical analysis skills"
+                ],
+                responsibilities: [
+                    "Analyze large, complex datasets to extract insights",
+                    "Develop and implement machine learning models",
+                    "Communicate findings to stakeholders",
+                    "Collaborate with engineering teams to deploy models"
+                ],
+                posted: "2023-06-18",
+                applications: 32
+            },
+            {
+                id: 4,
+                title: "Product Manager",
+                company: "InnovateTech",
+                location: "Austin, TX",
+                type: "Full-time",
+                salary: "$100,000 - $130,000",
+                description: "We're looking for a Product Manager to lead the development of our flagship product and drive product strategy.",
+                requirements: [
+                    "5+ years of product management experience",
+                    "Strong analytical and problem-solving skills",
+                    "Experience with Agile development methodologies",
+                    "Excellent communication and leadership abilities"
+                ],
+                responsibilities: [
+                    "Define product vision and roadmap",
+                    "Gather and prioritize product requirements",
+                    "Work closely with engineering and design teams",
+                    "Analyze market trends and competitor products"
+                ],
+                posted: "2023-06-22",
+                applications: 15
+            },
+            {
+                id: 5,
+                title: "DevOps Engineer",
+                company: "CloudSystems",
+                location: "Seattle, WA",
+                type: "Full-time",
+                salary: "$115,000 - $145,000",
+                description: "Join our infrastructure team to build and maintain our cloud-based systems and CI/CD pipelines.",
+                requirements: [
+                    "Experience with AWS, Azure, or GCP",
+                    "Knowledge of containerization technologies (Docker, Kubernetes)",
+                    "Proficiency in scripting languages (Bash, Python)",
+                    "Understanding of infrastructure as code (Terraform, CloudFormation)"
+                ],
+                responsibilities: [
+                    "Design and implement CI/CD pipelines",
+                    "Manage and monitor cloud infrastructure",
+                    "Automate deployment and configuration processes",
+                    "Ensure system reliability and performance"
+                ],
+                posted: "2023-06-25",
+                applications: 21
+            }
+        ];
+
+        // Sample user data
+        const sampleUser = {
+            id: 1,
+            name: "hardi",
+            email: "hardi@gmail.com",
+            type: "candidate", // or "employer"
+            profile: {
+                title: "Frontend Developer",
+                location: "San Francisco, CA",
+                bio: "Experienced frontend developer with 5+ years of experience building responsive web applications.",
+                skills: ["React", "JavaScript", "HTML", "CSS", "TypeScript"],
+                resume: "john_doe_resume.pdf"
+            }
+        };
+
+        // Sample employer data
+        const sampleEmployer = {
+            id: 1,
+            name: "TechCorp Inc.",
+            email: "hr@techcorp.com",
+            type: "employer",
+            profile: {
+                description: "Leading technology company focused on innovative solutions.",
+                website: "https://techcorp.com",
+                industry: "Technology",
+                size: "500-1000 employees"
+            },
+            jobs: [1, 3] // IDs of jobs posted by this employer
+        };
+
+        // Main App Component
+        function App() {
+            const [currentView, setCurrentView] = React.useState('home');
+            const [jobs, setJobs] = React.useState(jobsData);
+            const [filteredJobs, setFilteredJobs] = React.useState(jobsData);
+            const [selectedJob, setSelectedJob] = React.useState(null);
+            const [user, setUser] = React.useState(null);
+            const [isAuthModalOpen, setIsAuthModalOpen] = React.useState(false);
+            const [filters, setFilters] = React.useState({
+                type: 'all',
+                location: 'all',
+                salary: 'all'
+            });
+            const [searchQuery, setSearchQuery] = React.useState('');
+
+            // Filter jobs based on filters and search
+            React.useEffect(() => {
+                let filtered = jobs;
+                
+                // Apply job type filter
+                if (filters.type !== 'all') {
+                    filtered = filtered.filter(job => job.type === filters.type);
+                }
+                
+                // Apply location filter
+                if (filters.location !== 'all') {
+                    filtered = filtered.filter(job => job.location.includes(filters.location));
+                }
+                
+                // Apply search query
+                if (searchQuery) {
+                    filtered = filtered.filter(job => 
+                        job.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                        job.company.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                        job.description.toLowerCase().includes(searchQuery.toLowerCase())
+                    );
+                }
+                
+                setFilteredJobs(filtered);
+            }, [filters, searchQuery, jobs]);
+
+            // Handle job selection
+            const handleJobSelect = (job) => {
+                setSelectedJob(job);
+                setCurrentView('job-detail');
+            };
+
+            // Handle user login
+            const handleLogin = (userData) => {
+                setUser(userData);
+                setIsAuthModalOpen(false);
+                
+                // Redirect to appropriate dashboard
+                if (userData.type === 'employer') {
+                    setCurrentView('employer-dashboard');
+                } else {
+                    setCurrentView('candidate-dashboard');
+                }
+            };
+
+            // Handle user logout
+            const handleLogout = () => {
+                setUser(null);
+                setCurrentView('home');
+            };
+
+            // Handle job application
+            const handleJobApplication = (jobId, applicationData) => {
+                // In a real app, this would send data to the backend
+                alert(`Application submitted for job #${jobId}!`);
+                setCurrentView('candidate-dashboard');
+            };
+
+            // Handle job posting
+            const handleJobPost = (jobData) => {
+                // In a real app, this would send data to the backend
+                const newJob = {
+                    id: jobs.length + 1,
+                    ...jobData,
+                    posted: new Date().toISOString().split('T')[0],
+                    applications: 0
+                };
+                
+                setJobs([...jobs, newJob]);
+                alert('Job posted successfully!');
+                setCurrentView('employer-dashboard');
+            };
+
+            // Handle search
+            const handleSearch = (query) => {
+                setSearchQuery(query);
+                setCurrentView('job-listings');
+            };
+
+            return (
+                <div>
+                    {/* Header */}
+                    <Header 
+                        user={user}
+                        onAuthClick={() => setIsAuthModalOpen(true)}
+                        onLogout={handleLogout}
+                        onSearch={handleSearch}
+                        onNavigate={setCurrentView}
+                    />
+                    
+                    {/* Main Content */}
+                    <main>
+                        {currentView === 'home' && (
+                            <Home 
+                                jobs={jobs.slice(0, 3)}
+                                onJobSelect={handleJobSelect}
+                                onNavigate={setCurrentView}
+                            />
+                        )}
+                        
+                        {currentView === 'job-listings' && (
+                            <JobListings 
+                                jobs={filteredJobs}
+                                filters={filters}
+                                onFilterChange={(type, value) => setFilters({...filters, [type]: value})}
+                                onJobSelect={handleJobSelect}
+                            />
+                        )}
+                        
+                        {currentView === 'job-detail' && selectedJob && (
+                            <JobDetail 
+                                job={selectedJob}
+                                user={user}
+                                onApply={() => setCurrentView('application')}
+                                onBack={() => setCurrentView('job-listings')}
+                            />
+                        )}
+                        
+                        {currentView === 'application' && selectedJob && (
+                            <ApplicationForm 
+                                job={selectedJob}
+                                user={user}
+                                onSubmit={handleJobApplication}
+                                onBack={() => setCurrentView('job-detail')}
+                            />
+                        )}
+                        
+                        {currentView === 'employer-dashboard' && user && user.type === 'employer' && (
+                            <EmployerDashboard 
+                                user={user}
+                                jobs={jobs.filter(job => user.profile.jobs.includes(job.id))}
+                                onPostJob={() => setCurrentView('post-job')}
+                            />
+                        )}
+                        
+                        {currentView === 'candidate-dashboard' && user && user.type === 'candidate' && (
+                            <CandidateDashboard 
+                                user={user}
+                                applications={[]} // In a real app, this would come from backend
+                            />
+                        )}
+                        
+                        {currentView === 'post-job' && (
+                            <PostJobForm 
+                                onSubmit={handleJobPost}
+                                onBack={() => setCurrentView('employer-dashboard')}
+                            />
+                        )}
+                    </main>
+                    
+                    {/* Footer */}
+                    <Footer onNavigate={setCurrentView} />
+                    
+                    {/* Authentication Modal */}
+                    <AuthModal 
+                        isOpen={isAuthModalOpen}
+                        onClose={() => setIsAuthModalOpen(false)}
+                        onLogin={handleLogin}
+                    />
+                    
+                    {/* Overlay */}
+                    <div 
+                        className={`overlay ${isAuthModalOpen ? 'open' : ''}`}
+                        onClick={() => setIsAuthModalOpen(false)}
+                    ></div>
+                </div>
+            );
+        }
+
+        // Header Component
+        function Header({ user, onAuthClick, onLogout, onSearch, onNavigate }) {
+            const [searchValue, setSearchValue] = React.useState('');
+            
+            const handleSearchSubmit = (e) => {
+                e.preventDefault();
+                onSearch(searchValue);
+            };
+            
+            return (
+                <header>
+                    <div className="container">
+                        <div className="navbar">
+                            <a href="#" className="logo" onClick={(e) => { e.preventDefault(); onNavigate('home'); }}>
+                                <i className="fas fa-briefcase"></i>
+                                <span>JobConnect</span>
+                            </a>
+                            
+                            <div className="nav-links">
+                                <a href="#" onClick={(e) => { e.preventDefault(); onNavigate('home'); }}>Home</a>
+                                <a href="#" onClick={(e) => { e.preventDefault(); onNavigate('job-listings'); }}>Find Jobs</a>
+                                <a href="#">Companies</a>
+                                <a href="#">About</a>
+                                <a href="#">Contact</a>
+                            </div>
+                            
+                            <div className="nav-actions">
+                                <form onSubmit={handleSearchSubmit} className="search-bar">
+                                    <input 
+                                        type="text" 
+                                        placeholder="Search jobs..." 
+                                        value={searchValue}
+                                        onChange={(e) => setSearchValue(e.target.value)}
+                                    />
+                                    <button type="submit">
+                                        <i className="fas fa-search"></i>
+                                    </button>
+                                </form>
+                                
+                                {user ? (
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+                                        <span>Hello, {user.name}</span>
+                                        <button 
+                                            className="btn btn-outline"
+                                            onClick={() => onNavigate(user.type === 'employer' ? 'employer-dashboard' : 'candidate-dashboard')}
+                                        >
+                                            Dashboard
+                                        </button>
+                                        <button className="btn btn-outline" onClick={onLogout}>
+                                            Logout
+                                        </button>
+                                    </div>
+                                ) : (
+                                    <div>
+                                        <button className="btn btn-outline" onClick={onAuthClick}>
+                                            Login / Register
+                                        </button>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                </header>
+            );
+        }
+
+        // Home Component
+        function Home({ jobs, onJobSelect, onNavigate }) {
+            return (
+                <div>
+                    {/* Hero Section */}
+                    <section className="hero">
+                        <div className="container">
+                            <h1>Find Your Dream Job Today</h1>
+                            <p>Connect with top employers and discover opportunities that match your skills and aspirations.</p>
+                            <button 
+                                className="btn btn-primary"
+                                onClick={() => onNavigate('job-listings')}
+                                style={{ padding: '12px 30px', fontSize: '1.1rem' }}
+                            >
+                                Browse Jobs
+                            </button>
+                        </div>
+                    </section>
+                    
+                    {/* Featured Jobs Section */}
+                    <section className="section">
+                        <div className="container">
+                            <h2 className="section-title">Featured Jobs</h2>
+                            
+                            <div className="jobs-grid">
+                                {jobs.map(job => (
+                                    <JobCard 
+                                        key={job.id}
+                                        job={job}
+                                        onSelect={onJobSelect}
+                                    />
+                                ))}
+                            </div>
+                            
+                            <div style={{ textAlign: 'center', marginTop: '30px' }}>
+                                <button 
+                                    className="btn btn-outline"
+                                    onClick={() => onNavigate('job-listings')}
+                                >
+                                    View All Jobs
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+                    
+                    {/* How It Works Section */}
+                    <section className="section" style={{ background: 'var(--light)' }}>
+                        <div className="container">
+                            <h2 className="section-title">How It Works</h2>
+                            
+                            <div style={{ 
+                                display: 'grid', 
+                                gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', 
+                                gap: '30px',
+                                textAlign: 'center'
+                            }}>
+                                <div>
+                                    <div style={{ fontSize: '3rem', color: 'var(--primary)', marginBottom: '15px' }}>
+                                        <i className="fas fa-user-plus"></i>
+                                    </div>
+                                    <h3>Create Account</h3>
+                                    <p>Sign up as a job seeker or employer to get started.</p>
+                                </div>
+                                
+                                <div>
+                                    <div style={{ fontSize: '3rem', color: 'var(--primary)', marginBottom: '15px' }}>
+                                        <i className="fas fa-search"></i>
+                                    </div>
+                                    <h3>Search Jobs</h3>
+                                    <p>Find opportunities that match your skills and preferences.</p>
+                                </div>
+                                
+                                <div>
+                                    <div style={{ fontSize: '3rem', color: 'var(--primary)', marginBottom: '15px' }}>
+                                        <i className="fas fa-paper-plane"></i>
+                                    </div>
+                                    <h3>Apply</h3>
+                                    <p>Submit your application with just a few clicks.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            );
+        }
+
+        // Job Card Component
+        function JobCard({ job, onSelect }) {
+            return (
+                <div className="job-card" onClick={() => onSelect(job)}>
+                    <div className="job-header">
+                        <div>
+                            <h3 className="job-title">{job.title}</h3>
+                            <div className="job-company">{job.company}</div>
+                            <div className="job-location">
+                                <i className="fas fa-map-marker-alt"></i> {job.location}
+                            </div>
+                        </div>
+                        <div className="job-type">{job.type}</div>
+                    </div>
+                    
+                    <p className="job-description">
+                        {job.description.length > 150 
+                            ? `${job.description.substring(0, 150)}...` 
+                            : job.description
+                        }
+                    </p>
+                    
+                    <div className="job-footer">
+                        <div className="job-posted">
+                            Posted {job.posted}
+                        </div>
+                        <button className="btn btn-primary">
+                            Apply Now
+                        </button>
+                    </div>
+                </div>
+            );
+        }
+
+        // Job Listings Component
+        function JobListings({ jobs, filters, onFilterChange, onJobSelect }) {
+            return (
+                <section className="section">
+                    <div className="container">
+                        <h2 className="section-title">Job Listings</h2>
+                        
+                        <div className="job-listings">
+                            {/* Filters */}
+                            <div className="filters">
+                                <div className="filter-group">
+                                    <span className="filter-title">Job Type</span>
+                                    <div className="filter-options">
+                                        <label className="filter-option">
+                                            <input 
+                                                type="radio" 
+                                                name="type" 
+                                                value="all" 
+                                                checked={filters.type === 'all'}
+                                                onChange={() => onFilterChange('type', 'all')}
+                                            />
+                                            <span>All Types</span>
+                                        </label>
+                                        <label className="filter-option">
+                                            <input 
+                                                type="radio" 
+                                                name="type" 
+                                                value="Full-time" 
+                                                checked={filters.type === 'Full-time'}
+                                                onChange={() => onFilterChange('type', 'Full-time')}
+                                            />
+                                            <span>Full-time</span>
+                                        </label>
+                                        <label className="filter-option">
+                                            <input 
+                                                type="radio" 
+                                                name="type" 
+                                                value="Part-time" 
+                                                checked={filters.type === 'Part-time'}
+                                                onChange={() => onFilterChange('type', 'Part-time')}
+                                            />
+                                            <span>Part-time</span>
+                                        </label>
+                                        <label className="filter-option">
+                                            <input 
+                                                type="radio" 
+                                                name="type" 
+                                                value="Contract" 
+                                                checked={filters.type === 'Contract'}
+                                                onChange={() => onFilterChange('type', 'Contract')}
+                                            />
+                                            <span>Contract</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <div className="filter-group">
+                                    <span className="filter-title">Location</span>
+                                    <div className="filter-options">
+                                        <label className="filter-option">
+                                            <input 
+                                                type="radio" 
+                                                name="location" 
+                                                value="all" 
+                                                checked={filters.location === 'all'}
+                                                onChange={() => onFilterChange('location', 'all')}
+                                            />
+                                            <span>All Locations</span>
+                                        </label>
+                                        <label className="filter-option">
+                                            <input 
+                                                type="radio" 
+                                                name="location" 
+                                                value="San Francisco" 
+                                                checked={filters.location === 'San Francisco'}
+                                                onChange={() => onFilterChange('location', 'San Francisco')}
+                                            />
+                                            <span>San Francisco</span>
+                                        </label>
+                                        <label className="filter-option">
+                                            <input 
+                                                type="radio" 
+                                                name="location" 
+                                                value="New York" 
+                                                checked={filters.location === 'New York'}
+                                                onChange={() => onFilterChange('location', 'New York')}
+                                            />
+                                            <span>New York</span>
+                                        </label>
+                                        <label className="filter-option">
+                                            <input 
+                                                type="radio" 
+                                                name="location" 
+                                                value="Remote" 
+                                                checked={filters.location === 'Remote'}
+                                                onChange={() => onFilterChange('location', 'Remote')}
+                                            />
+                                            <span>Remote</span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            {/* Jobs Grid */}
+                            <div className="jobs-grid">
+                                {jobs.length > 0 ? (
+                                    jobs.map(job => (
+                                        <JobCard 
+                                            key={job.id}
+                                            job={job}
+                                            onSelect={onJobSelect}
+                                        />
+                                    ))
+                                ) : (
+                                    <div className="job-card">
+                                        <p>No jobs found matching your criteria.</p>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            );
+        }
+
+        // Job Detail Component
+        function JobDetail({ job, user, onApply, onBack }) {
+            return (
+                <section className="section">
+                    <div className="container">
+                        <button className="btn btn-outline" onClick={onBack} style={{ marginBottom: '20px' }}>
+                            <i className="fas fa-arrow-left"></i> Back to Jobs
+                        </button>
+                        
+                        <div className="job-detail">
+                            <div className="job-detail-header">
+                                <div>
+                                    <h1 className="job-detail-title">{job.title}</h1>
+                                    <div className="job-detail-company">{job.company}</div>
+                                    <div className="job-meta">
+                                        <div className="job-meta-item">
+                                            <i className="fas fa-map-marker-alt"></i>
+                                            <span>{job.location}</span>
+                                        </div>
+                                        <div className="job-meta-item">
+                                            <i className="fas fa-clock"></i>
+                                            <span>{job.type}</span>
+                                        </div>
+                                        <div className="job-meta-item">
+                                            <i className="fas fa-dollar-sign"></i>
+                                            <span>{job.salary}</span>
+                                        </div>
+                                        <div className="job-meta-item">
+                                            <i className="fas fa-calendar"></i>
+                                            <span>Posted {job.posted}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <button 
+                                    className="btn btn-primary"
+                                    onClick={onApply}
+                                    disabled={!user || user.type !== 'candidate'}
+                                >
+                                    {!user ? 'Login to Apply' : user.type !== 'candidate' ? 'Employers Cannot Apply' : 'Apply Now'}
+                                </button>
+                            </div>
+                            
+                            <div className="job-detail-content">
+                                <div>
+                                    <div className="job-description-section">
+                                        <h3>Job Description</h3>
+                                        <p>{job.description}</p>
+                                    </div>
+                                    
+                                    <div className="job-description-section">
+                                        <h3>Responsibilities</h3>
+                                        <ul className="job-requirements">
+                                            {job.responsibilities.map((item, index) => (
+                                                <li key={index}>{item}</li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                    
+                                    <div className="job-description-section">
+                                        <h3>Requirements</h3>
+                                        <ul className="job-requirements">
+                                            {job.requirements.map((item, index) => (
+                                                <li key={index}>{item}</li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                </div>
+                                
+                                <div className="job-sidebar">
+                                    <div className="sidebar-section">
+                                        <h3>Job Overview</h3>
+                                        <div className="job-meta-item">
+                                            <i className="fas fa-map-marker-alt"></i>
+                                            <span>{job.location}</span>
+                                        </div>
+                                        <div className="job-meta-item">
+                                            <i className="fas fa-clock"></i>
+                                            <span>{job.type}</span>
+                                        </div>
+                                        <div className="job-meta-item">
+                                            <i className="fas fa-dollar-sign"></i>
+                                            <span>{job.salary}</span>
+                                        </div>
+                                        <div className="job-meta-item">
+                                            <i className="fas fa-calendar"></i>
+                                            <span>Posted {job.posted}</span>
+                                        </div>
+                                        <div className="job-meta-item">
+                                            <i className="fas fa-users"></i>
+                                            <span>{job.applications} Applications</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div className="sidebar-section">
+                                        <h3>Company</h3>
+                                        <div className="company-info">
+                                            <div className="company-logo">
+                                                {job.company.substring(0, 2)}
+                                            </div>
+                                            <div>
+                                                <h4>{job.company}</h4>
+                                                <p>Technology Company</p>
+                                            </div>
+                                        </div>
+                                        <p>Leading technology company focused on innovative solutions.</p>
+                                        <button className="btn btn-outline" style={{ width: '100%', marginTop: '15px' }}>
+                                            View Company Profile
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            );
+        }
+
+        // Application Form Component
+        function ApplicationForm({ job, user, onSubmit, onBack }) {
+            const [formData, setFormData] = React.useState({
+                name: user ? user.name : '',
+                email: user ? user.email : '',
+                phone: '',
+                coverLetter: '',
+                resume: null
+            });
+            
+            const handleChange = (e) => {
+                const { name, value } = e.target;
+                setFormData({ ...formData, [name]: value });
+            };
+            
+            const handleFileChange = (e) => {
+                setFormData({ ...formData, resume: e.target.files[0] });
+            };
+            
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                onSubmit(job.id, formData);
+            };
+            
+            return (
+                <section className="section">
+                    <div className="container">
+                        <button className="btn btn-outline" onClick={onBack} style={{ marginBottom: '20px' }}>
+                            <i className="fas fa-arrow-left"></i> Back to Job
+                        </button>
+                        
+                        <div className="form-container application-form">
+                            <h2 style={{ marginBottom: '30px' }}>Apply for {job.title}</h2>
+                            
+                            <form onSubmit={handleSubmit}>
+                                <div className="form-row">
+                                    <div className="form-group">
+                                        <label>Full Name</label>
+                                        <input 
+                                            type="text" 
+                                            name="name"
+                                            className="form-control" 
+                                            value={formData.name}
+                                            onChange={handleChange}
+                                            required 
+                                        />
+                                    </div>
+                                    <div className="form-group">
+                                        <label>Email</label>
+                                        <input 
+                                            type="email" 
+                                            name="email"
+                                            className="form-control" 
+                                            value={formData.email}
+                                            onChange={handleChange}
+                                            required 
+                                        />
+                                    </div>
+                                </div>
+                                
+                                <div className="form-group">
+                                    <label>Phone Number</label>
+                                    <input 
+                                        type="tel" 
+                                        name="phone"
+                                        className="form-control" 
+                                        value={formData.phone}
+                                        onChange={handleChange}
+                                        required 
+                                    />
+                                </div>
+                                
+                                <div className="form-group">
+                                    <label>Cover Letter</label>
+                                    <textarea 
+                                        name="coverLetter"
+                                        className="form-control" 
+                                        value={formData.coverLetter}
+                                        onChange={handleChange}
+                                        placeholder="Why are you interested in this position?"
+                                        required
+                                    ></textarea>
+                                </div>
+                                
+                                <div className="form-group">
+                                    <label>Resume</label>
+                                    <div className="upload-area">
+                                        <input 
+                                            type="file" 
+                                            id="resume-upload"
+                                            style={{ display: 'none' }}
+                                            onChange={handleFileChange}
+                                            accept=".pdf,.doc,.docx"
+                                        />
+                                        <label htmlFor="resume-upload" style={{ cursor: 'pointer' }}>
+                                            <div className="upload-icon">
+                                                <i className="fas fa-cloud-upload-alt"></i>
+                                            </div>
+                                            <p>Click to upload your resume</p>
+                                            <p style={{ fontSize: '0.9rem', color: 'var(--gray)' }}>
+                                                PDF, DOC, DOCX (Max 5MB)
+                                            </p>
+                                        </label>
+                                    </div>
+                                    {formData.resume && (
+                                        <p>Selected file: {formData.resume.name}</p>
+                                    )}
+                                </div>
+                                
+                                <button type="submit" className="btn btn-primary">
+                                    Submit Application
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+            );
+        }
+
+        // Employer Dashboard Component
+        function EmployerDashboard({ user, jobs, onPostJob }) {
+            const [activeTab, setActiveTab] = React.useState('overview');
+            
+            return (
+                <section className="section">
+                    <div className="container">
+                        <div className="dashboard">
+                            <div className="dashboard-sidebar">
+                                <ul className="dashboard-menu">
+                                    <li 
+                                        className={`dashboard-menu-item ${activeTab === 'overview' ? 'active' : ''}`}
+                                        onClick={() => setActiveTab('overview')}
+                                    >
+                                        <i className="fas fa-chart-pie"></i> Overview
+                                    </li>
+                                    <li 
+                                        className={`dashboard-menu-item ${activeTab === 'jobs' ? 'active' : ''}`}
+                                        onClick={() => setActiveTab('jobs')}
+                                    >
+                                        <i className="fas fa-briefcase"></i> Job Postings
+                                    </li>
+                                    <li 
+                                        className={`dashboard-menu-item ${activeTab === 'applications' ? 'active' : ''}`}
+                                        onClick={() => setActiveTab('applications')}
+                                    >
+                                        <i className="fas fa-file-alt"></i> Applications
+                                    </li>
+                                    <li 
+                                        className={`dashboard-menu-item ${activeTab === 'profile' ? 'active' : ''}`}
+                                        onClick={() => setActiveTab('profile')}
+                                    >
+                                        <i className="fas fa-user"></i> Company Profile
+                                    </li>
+                                </ul>
+                            </div>
+                            
+                            <div className="dashboard-content">
+                                <div className="dashboard-header">
+                                    <h2 className="dashboard-title">Employer Dashboard</h2>
+                                    <button className="btn btn-primary" onClick={onPostJob}>
+                                        <i className="fas fa-plus"></i> Post a Job
+                                    </button>
+                                </div>
+                                
+                                {activeTab === 'overview' && (
+                                    <div>
+                                        <div className="stats-grid">
+                                            <div className="stat-card">
+                                                <div className="stat-number">{jobs.length}</div>
+                                                <div className="stat-label">Active Jobs</div>
+                                            </div>
+                                            <div className="stat-card">
+                                                <div className="stat-number">
+                                                    {jobs.reduce((total, job) => total + job.applications, 0)}
+                                                </div>
+                                                <div className="stat-label">Total Applications</div>
+                                            </div>
+                                            <div className="stat-card">
+                                                <div className="stat-number">12</div>
+                                                <div className="stat-label">New This Week</div>
+                                            </div>
+                                        </div>
+                                        
+                                        <h3 style={{ marginBottom: '15px' }}>Recent Applications</h3>
+                                        <table className="table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Candidate</th>
+                                                    <th>Job</th>
+                                                    <th>Date</th>
+                                                    <th>Status</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td>John Smith</td>
+                                                    <td>Frontend Developer</td>
+                                                    <td>2023-06-26</td>
+                                                    <td><span className="status-badge status-pending">Pending</span></td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Sarah Johnson</td>
+                                                    <td>UX Designer</td>
+                                                    <td>2023-06-25</td>
+                                                    <td><span className="status-badge status-approved">Reviewed</span></td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                )}
+                                
+                                {activeTab === 'jobs' && (
+                                    <div>
+                                        <h3 style={{ marginBottom: '15px' }}>Your Job Postings</h3>
+                                        {jobs.length > 0 ? (
+                                            <table className="table">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Job Title</th>
+                                                        <th>Applications</th>
+                                                        <th>Date Posted</th>
+                                                        <th>Status</th>
+                                                        <th>Actions</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {jobs.map(job => (
+                                                        <tr key={job.id}>
+                                                            <td>{job.title}</td>
+                                                            <td>{job.applications}</td>
+                                                            <td>{job.posted}</td>
+                                                            <td><span className="status-badge status-approved">Active</span></td>
+                                                            <td>
+                                                                <button className="btn btn-outline" style={{ marginRight: '5px' }}>
+                                                                    Edit
+                                                                </button>
+                                                                <button className="btn btn-danger">
+                                                                    Delete
+                                                                </button>
+                                                            </td>
+                                                        </tr>
+                                                    ))}
+                                                </tbody>
+                                            </table>
+                                        ) : (
+                                            <p>You haven't posted any jobs yet.</p>
+                                        )}
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            );
+        }
+
+        // Candidate Dashboard Component
+        function CandidateDashboard({ user, applications }) {
+            const [activeTab, setActiveTab] = React.useState('overview');
+            
+            return (
+                <section className="section">
+                    <div className="container">
+                        <div className="dashboard">
+                            <div className="dashboard-sidebar">
+                                <ul className="dashboard-menu">
+                                    <li 
+                                        className={`dashboard-menu-item ${activeTab === 'overview' ? 'active' : ''}`}
+                                        onClick={() => setActiveTab('overview')}
+                                    >
+                                        <i className="fas fa-chart-pie"></i> Overview
+                                    </li>
+                                    <li 
+                                        className={`dashboard-menu-item ${activeTab === 'applications' ? 'active' : ''}`}
+                                        onClick={() => setActiveTab('applications')}
+                                    >
+                                        <i className="fas fa-file-alt"></i> My Applications
+                                    </li>
+                                    <li 
+                                        className={`dashboard-menu-item ${activeTab === 'profile' ? 'active' : ''}`}
+                                        onClick={() => setActiveTab('profile')}
+                                    >
+                                        <i className="fas fa-user"></i> My Profile
+                                    </li>
+                                    <li 
+                                        className={`dashboard-menu-item ${activeTab === 'resume' ? 'active' : ''}`}
+                                        onClick={() => setActiveTab('resume')}
+                                    >
+                                        <i className="fas fa-file"></i> Resume
+                                    </li>
+                                </ul>
+                            </div>
+                            
+                            <div className="dashboard-content">
+                                <div className="dashboard-header">
+                                    <h2 className="dashboard-title">Candidate Dashboard</h2>
+                                    <button className="btn btn-primary">
+                                        <i className="fas fa-edit"></i> Edit Profile
+                                    </button>
+                                </div>
+                                
+                                {activeTab === 'overview' && (
+                                    <div>
+                                        <div className="stats-grid">
+                                            <div className="stat-card">
+                                                <div className="stat-number">5</div>
+                                                <div className="stat-label">Applications Sent</div>
+                                            </div>
+                                            <div className="stat-card">
+                                                <div className="stat-number">2</div>
+                                                <div className="stat-label">Interviews</div>
+                                            </div>
+                                            <div className="stat-card">
+                                                <div className="stat-number">1</div>
+                                                <div className="stat-label">Offers</div>
+                                            </div>
+                                        </div>
+                                        
+                                        <h3 style={{ marginBottom: '15px' }}>Recent Applications</h3>
+                                        <table className="table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Job Title</th>
+                                                    <th>Company</th>
+                                                    <th>Date</th>
+                                                    <th>Status</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td>Frontend Developer</td>
+                                                    <td>TechCorp Inc.</td>
+                                                    <td>2023-06-26</td>
+                                                    <td><span className="status-badge status-pending">Pending</span></td>
+                                                </tr>
+                                                <tr>
+                                                    <td>UX Designer</td>
+                                                    <td>Creative Solutions</td>
+                                                    <td>2023-06-25</td>
+                                                    <td><span className="status-badge status-approved">Reviewed</span></td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                )}
+                                
+                                {activeTab === 'profile' && (
+                                    <div>
+                                        <h3 style={{ marginBottom: '15px' }}>My Profile</h3>
+                                        <div className="form-container">
+                                            <div className="form-row">
+                                                <div className="form-group">
+                                                    <label>Full Name</label>
+                                                    <input type="text" className="form-control" value={user.name} />
+                                                </div>
+                                                <div className="form-group">
+                                                    <label>Email</label>
+                                                    <input type="email" className="form-control" value={user.email} />
+                                                </div>
+                                            </div>
+                                            
+                                            <div className="form-group">
+                                                <label>Professional Title</label>
+                                                <input type="text" className="form-control" value={user.profile.title} />
+                                            </div>
+                                            
+                                            <div className="form-group">
+                                                <label>Location</label>
+                                                <input type="text" className="form-control" value={user.profile.location} />
+                                            </div>
+                                            
+                                            <div className="form-group">
+                                                <label>Bio</label>
+                                                <textarea className="form-control" rows="4">{user.profile.bio}</textarea>
+                                            </div>
+                                            
+                                            <div className="form-group">
+                                                <label>Skills</label>
+                                                <input type="text" className="form-control" value={user.profile.skills.join(', ')} />
+                                            </div>
+                                            
+                                            <button className="btn btn-primary">Update Profile</button>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            );
+        }
+
+        // Post Job Form Component
+        function PostJobForm({ onSubmit, onBack }) {
+            const [formData, setFormData] = React.useState({
+                title: '',
+                company: '',
+                location: '',
+                type: 'Full-time',
+                salary: '',
+                description: '',
+                requirements: [''],
+                responsibilities: ['']
+            });
+            
+            const handleChange = (e) => {
+                const { name, value } = e.target;
+                setFormData({ ...formData, [name]: value });
+            };
+            
+            const handleRequirementChange = (index, value) => {
+                const newRequirements = [...formData.requirements];
+                newRequirements[index] = value;
+                setFormData({ ...formData, requirements: newRequirements });
+            };
+            
+            const addRequirement = () => {
+                setFormData({ ...formData, requirements: [...formData.requirements, ''] });
+            };
+            
+            const handleResponsibilityChange = (index, value) => {
+                const newResponsibilities = [...formData.responsibilities];
+                newResponsibilities[index] = value;
+                setFormData({ ...formData, responsibilities: newResponsibilities });
+            };
+            
+            const addResponsibility = () => {
+                setFormData({ ...formData, responsibilities: [...formData.responsibilities, ''] });
+            };
+            
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                
+                // Filter out empty requirements and responsibilities
+                const filteredRequirements = formData.requirements.filter(req => req.trim() !== '');
+                const filteredResponsibilities = formData.responsibilities.filter(resp => resp.trim() !== '');
+                
+                onSubmit({
+                    ...formData,
+                    requirements: filteredRequirements,
+                    responsibilities: filteredResponsibilities
+                });
+            };
+            
+            return (
+                <section className="section">
+                    <div className="container">
+                        <button className="btn btn-outline" onClick={onBack} style={{ marginBottom: '20px' }}>
+                            <i className="fas fa-arrow-left"></i> Back to Dashboard
+                        </button>
+                        
+                        <div className="form-container">
+                            <h2 style={{ marginBottom: '30px' }}>Post a New Job</h2>
+                            
+                            <form onSubmit={handleSubmit}>
+                                <div className="form-row">
+                                    <div className="form-group">
+                                        <label>Job Title</label>
+                                        <input 
+                                            type="text" 
+                                            name="title"
+                                            className="form-control" 
+                                            value={formData.title}
+                                            onChange={handleChange}
+                                            required 
+                                        />
+                                    </div>
+                                    <div className="form-group">
+                                        <label>Company</label>
+                                        <input 
+                                            type="text" 
+                                            name="company"
+                                            className="form-control" 
+                                            value={formData.company}
+                                            onChange={handleChange}
+                                            required 
+                                        />
+                                    </div>
+                                </div>
+                                
+                                <div className="form-row">
+                                    <div className="form-group">
+                                        <label>Location</label>
+                                        <input 
+                                            type="text" 
+                                            name="location"
+                                            className="form-control" 
+                                            value={formData.location}
+                                            onChange={handleChange}
+                                            required 
+                                        />
+                                    </div>
+                                    <div className="form-group">
+                                        <label>Job Type</label>
+                                        <select 
+                                            name="type"
+                                            className="form-control" 
+                                            value={formData.type}
+                                            onChange={handleChange}
+                                            required
+                                        >
+                                            <option value="Full-time">Full-time</option>
+                                            <option value="Part-time">Part-time</option>
+                                            <option value="Contract">Contract</option>
+                                            <option value="Internship">Internship</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div className="form-group">
+                                    <label>Salary Range</label>
+                                    <input 
+                                        type="text" 
+                                        name="salary"
+                                        className="form-control" 
+                                        value={formData.salary}
+                                        onChange={handleChange}
+                                        placeholder="e.g. $80,000 - $100,000"
+                                        required 
+                                    />
+                                </div>
+                                
+                                <div className="form-group">
+                                    <label>Job Description</label>
+                                    <textarea 
+                                        name="description"
+                                        className="form-control" 
+                                        value={formData.description}
+                                        onChange={handleChange}
+                                        required
+                                    ></textarea>
+                                </div>
+                                
+                                <div className="form-group">
+                                    <label>Requirements</label>
+                                    {formData.requirements.map((requirement, index) => (
+                                        <input 
+                                            key={index}
+                                            type="text" 
+                                            className="form-control" 
+                                            style={{ marginBottom: '10px' }}
+                                            value={requirement}
+                                            onChange={(e) => handleRequirementChange(index, e.target.value)}
+                                            placeholder={`Requirement ${index + 1}`}
+                                        />
+                                    ))}
+                                    <button type="button" className="btn btn-outline" onClick={addRequirement}>
+                                        <i className="fas fa-plus"></i> Add Requirement
+                                    </button>
+                                </div>
+                                
+                                <div className="form-group">
+                                    <label>Responsibilities</label>
+                                    {formData.responsibilities.map((responsibility, index) => (
+                                        <input 
+                                            key={index}
+                                            type="text" 
+                                            className="form-control" 
+                                            style={{ marginBottom: '10px' }}
+                                            value={responsibility}
+                                            onChange={(e) => handleResponsibilityChange(index, e.target.value)}
+                                            placeholder={`Responsibility ${index + 1}`}
+                                        />
+                                    ))}
+                                    <button type="button" className="btn btn-outline" onClick={addResponsibility}>
+                                        <i className="fas fa-plus"></i> Add Responsibility
+                                    </button>
+                                </div>
+                                
+                                <button type="submit" className="btn btn-primary">
+                                    Post Job
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+            );
+        }
+
+        // Auth Modal Component
+        function AuthModal({ isOpen, onClose, onLogin }) {
+            const [activeTab, setActiveTab] = React.useState('login');
+            const [userType, setUserType] = React.useState('candidate');
+            
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                // In a real app, this would validate and send to backend
+                if (activeTab === 'login') {
+                    onLogin(userType === 'candidate' ? sampleUser : sampleEmployer);
+                } else {
+                    // Registration would create a new user
+                    onLogin(userType === 'candidate' ? sampleUser : sampleEmployer);
+                }
+            };
+            
+            return (
+                <div className={`auth-modal ${isOpen ? 'open' : ''}`}>
+                    <div className="auth-container">
+                        <div className="auth-header">
+                            <h3>{activeTab === 'login' ? 'Login' : 'Register'}</h3>
+                            <button className="close-cart" onClick={onClose}>
+                                <i className="fas fa-times"></i>
+                            </button>
+                        </div>
+                        
+                        <div className="auth-tabs">
+                            <div 
+                                className={`auth-tab ${activeTab === 'login' ? 'active' : ''}`}
+                                onClick={() => setActiveTab('login')}
+                            >
+                                Login
+                            </div>
+                            <div 
+                                className={`auth-tab ${activeTab === 'register' ? 'active' : ''}`}
+                                onClick={() => setActiveTab('register')}
+                            >
+                                Register
+                            </div>
+                        </div>
+                        
+                        <form onSubmit={handleSubmit}>
+                            <div className={`auth-form ${activeTab === 'login' ? 'active' : ''}`}>
+                                <div className="form-group">
+                                    <label>I am a</label>
+                                    <div style={{ display: 'flex', gap: '15px', marginBottom: '15px' }}>
+                                        <label>
+                                            <input 
+                                                type="radio" 
+                                                name="userType" 
+                                                value="candidate" 
+                                                checked={userType === 'candidate'}
+                                                onChange={() => setUserType('candidate')}
+                                            /> Job Seeker
+                                        </label>
+                                        <label>
+                                            <input 
+                                                type="radio" 
+                                                name="userType" 
+                                                value="employer" 
+                                                checked={userType === 'employer'}
+                                                onChange={() => setUserType('employer')}
+                                            /> Employer
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <div className="form-group">
+                                    <label>Email</label>
+                                    <input type="email" className="form-control" required />
+                                </div>
+                                <div className="form-group">
+                                    <label>Password</label>
+                                    <input type="password" className="form-control" required />
+                                </div>
+                                <button type="submit" className="btn btn-primary" style={{width: '100%'}}>
+                                    Login
+                                </button>
+                            </div>
+                            
+                            <div className={`auth-form ${activeTab === 'register' ? 'active' : ''}`}>
+                                <div className="form-group">
+                                    <label>I am a</label>
+                                    <div style={{ display: 'flex', gap: '15px', marginBottom: '15px' }}>
+                                        <label>
+                                            <input 
+                                                type="radio" 
+                                                name="userType" 
+                                                value="candidate" 
+                                                checked={userType === 'candidate'}
+                                                onChange={() => setUserType('candidate')}
+                                            /> Job Seeker
+                                        </label>
+                                        <label>
+                                            <input 
+                                                type="radio" 
+                                                name="userType" 
+                                                value="employer" 
+                                                checked={userType === 'employer'}
+                                                onChange={() => setUserType('employer')}
+                                            /> Employer
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <div className="form-group">
+                                    <label>{userType === 'candidate' ? 'Full Name' : 'Company Name'}</label>
+                                    <input type="text" className="form-control" required />
+                                </div>
+                                <div className="form-group">
+                                    <label>Email</label>
+                                    <input type="email" className="form-control" required />
+                                </div>
+                                <div className="form-group">
+                                    <label>Password</label>
+                                    <input type="password" className="form-control" required />
+                                </div>
+                                <div className="form-group">
+                                    <label>Confirm Password</label>
+                                    <input type="password" className="form-control" required />
+                                </div>
+                                <button type="submit" className="btn btn-primary" style={{width: '100%'}}>
+                                    Register
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            );
+        }
+
+        // Footer Component
+        function Footer({ onNavigate }) {
+            return (
+                <footer>
+                    <div className="container">
+                        <div className="footer-content">
+                            <div className="footer-section">
+                                <h3>JobConnect</h3>
+                                <p>Connecting talented professionals with great companies. Find your dream job or ideal candidate with our platform.</p>
+                                <div className="social-links">
+                                    <a href="#"><i className="fab fa-facebook"></i></a>
+                                    <a href="#"><i className="fab fa-twitter"></i></a>
+                                    <a href="#"><i className="fab fa-instagram"></i></a>
+                                    <a href="#"><i className="fab fa-linkedin"></i></a>
+                                </div>
+                            </div>
+                            
+                            <div className="footer-section">
+                                <h3>Quick Links</h3>
+                                <ul className="footer-links">
+                                    <li><a href="#" onClick={(e) => { e.preventDefault(); onNavigate('home'); }}>Home</a></li>
+                                    <li><a href="#" onClick={(e) => { e.preventDefault(); onNavigate('job-listings'); }}>Find Jobs</a></li>
+                                    <li><a href="#">Companies</a></li>
+                                    <li><a href="#">About Us</a></li>
+                                    <li><a href="#">Contact</a></li>
+                                </ul>
+                            </div>
+                            
+                            <div className="footer-section">
+                                <h3>For Job Seekers</h3>
+                                <ul className="footer-links">
+                                    <li><a href="#">Create Account</a></li>
+                                    <li><a href="#">Job Alerts</a></li>
+                                    <li><a href="#">Career Advice</a></li>
+                                    <li><a href="#">Resume Tips</a></li>
+                                    <li><a href="#">Help Center</a></li>
+                                </ul>
+                            </div>
+                            
+                            <div className="footer-section">
+                                <h3>For Employers</h3>
+                                <ul className="footer-links">
+                                    <li><a href="#">Post a Job</a></li>
+                                    <li><a href="#">Browse Candidates</a></li>
+                                    <li><a href="#">Pricing Plans</a></li>
+                                    <li><a href="#">Employer Resources</a></li>
+                                    <li><a href="#">HR Blog</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div className="copyright">
+                            <p>&copy; 2023 JobConnect. All rights reserved.</p>
+                        </div>
+                    </div>
+                </footer>
+            );
+        }
+
+        // Render the App
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuizMaster - Online Quiz Maker</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+   <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="navbar">
+                <div class="logo">
+                    <i class="fas fa-graduation-cap"></i>
+                    <span>QuizMaster</span>
+                </div>
+                <div class="nav-links">
+                    <a href="#" class="nav-link active" data-section="home">Home</a>
+                    <a href="#" class="nav-link" data-section="quiz-list">Browse Quizzes</a>
+                    <a href="#" class="nav-link" data-section="quiz-creation">Create Quiz</a>
+                </div>
+                <div class="auth-buttons">
+                    <button class="btn btn-outline" id="login-btn">Login</button>
+                    <button class="btn btn-primary" id="register-btn">Register</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <!-- Home Section -->
+        <section id="home" class="section">
+            <div class="container">
+                <div class="hero">
+                    <h1>Create & Take Interactive Quizzes</h1>
+                    <p>Build custom quizzes with multiple-choice questions and share them with others. Test your knowledge with our growing library of user-created quizzes.</p>
+                    <div class="cta-buttons">
+                        <button class="btn btn-primary" data-section="quiz-creation">Create a Quiz</button>
+                        <button class="btn btn-outline" data-section="quiz-list">Browse Quizzes</button>
+                    </div>
+                </div>
+                
+                <div class="features">
+                    <div class="feature-card">
+                        <i class="fas fa-edit"></i>
+                        <h3>Easy Quiz Creation</h3>
+                        <p>Create custom quizzes with multiple-choice questions in minutes. No technical skills required.</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-play-circle"></i>
+                        <h3>Interactive Experience</h3>
+                        <p>Take quizzes with a beautiful, responsive interface that works on any device.</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-chart-bar"></i>
+                        <h3>Instant Results</h3>
+                        <p>Get immediate feedback on your performance with detailed score breakdowns.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quiz Creation Section -->
+        <section id="quiz-creation" class="section hidden">
+            <div class="container">
+                <h2>Create a New Quiz</h2>
+                <p class="subtitle">Build your custom quiz by adding questions and multiple-choice options.</p>
+                
+                <div class="quiz-form">
+                    <div class="form-group">
+                        <label for="quiz-title">Quiz Title</label>
+                        <input type="text" id="quiz-title" class="form-control" placeholder="Enter quiz title">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="quiz-description">Quiz Description</label>
+                        <textarea id="quiz-description" class="form-control" rows="3" placeholder="Describe your quiz"></textarea>
+                    </div>
+                    
+                    <div id="questions-container">
+                        <!-- Questions will be added here dynamically -->
+                    </div>
+                    
+                    <button class="btn btn-outline add-question" id="add-question-btn">
+                        <i class="fas fa-plus"></i> Add Question
+                    </button>
+                    
+                    <div class="form-actions" style="margin-top: 30px;">
+                        <button class="btn btn-primary" id="save-quiz-btn">Save Quiz</button>
+                        <button class="btn btn-outline" data-section="home">Cancel</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quiz Taking Section -->
+        <section id="quiz-taking" class="section hidden">
+            <div class="container">
+                <div class="quiz-container">
+                    <div class="quiz-header">
+                        <h2 class="quiz-title" id="current-quiz-title">Sample Quiz Title</h2>
+                        <div class="quiz-progress">
+                            <span id="progress-text">Question 1 of 5</span>
+                            <div class="progress-bar">
+                                <div class="progress" id="quiz-progress"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="question-card">
+                        <h3 class="question-text" id="current-question">Sample question text goes here?</h3>
+                        
+                        <div class="options-list" id="options-container">
+                            <!-- Options will be added here dynamically -->
+                        </div>
+                    </div>
+                    
+                    <div class="quiz-navigation">
+                        <button class="btn btn-outline" id="prev-question">Previous</button>
+                        <button class="btn btn-primary" id="next-question">Next</button>
+                        <button class="btn btn-success" id="submit-quiz">Submit Quiz</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quiz Results Section -->
+        <section id="quiz-results" class="section hidden">
+            <div class="container">
+                <div class="results-container">
+                    <h2>Quiz Results</h2>
+                    <p>Here's how you performed on the quiz:</p>
+                    
+                    <div class="score-circle">
+                        <div class="score-inner">
+                            <span id="score-percentage">70%</span>
+                        </div>
+                    </div>
+                    
+                    <h3 id="score-text">Good Job!</h3>
+                    <p>You scored <span id="correct-answers">7</span> out of <span id="total-questions">10</span> questions correctly.</p>
+                    
+                    <div class="results-details" id="results-details">
+                        <!-- Results will be added here dynamically -->
+                    </div>
+                    
+                    <div class="results-actions" style="margin-top: 30px;">
+                        <button class="btn btn-primary" data-section="quiz-list">Take Another Quiz</button>
+                        <button class="btn btn-outline" data-section="home">Back to Home</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quiz Listing Section -->
+        <section id="quiz-list" class="section hidden">
+            <div class="container">
+                <h2>Available Quizzes</h2>
+                <p class="subtitle">Browse our collection of user-created quizzes and test your knowledge.</p>
+                
+                <div class="quiz-grid" id="quizzes-container">
+                    <!-- Quiz cards will be added here dynamically -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Authentication Section -->
+        <section id="authentication" class="section hidden">
+            <div class="container">
+                <div class="auth-container">
+                    <div class="auth-tabs">
+                        <div class="auth-tab active" data-tab="login">Login</div>
+                        <div class="auth-tab" data-tab="register">Register</div>
+                    </div>
+                    
+                    <div class="auth-form active" id="login-form">
+                        <div class="form-group">
+                            <label for="login-email">Email</label>
+                            <input type="email" id="login-email" class="form-control" placeholder="Enter your email">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="login-password">Password</label>
+                            <input type="password" id="login-password" class="form-control" placeholder="Enter your password">
+                        </div>
+                        
+                        <button class="btn btn-primary" style="width: 100%; margin-top: 20px;">Login</button>
+                    </div>
+                    
+                    <div class="auth-form" id="register-form">
+                        <div class="form-group">
+                            <label for="register-name">Full Name</label>
+                            <input type="text" id="register-name" class="form-control" placeholder="Enter your full name">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="register-email">Email</label>
+                            <input type="email" id="register-email" class="form-control" placeholder="Enter your email">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="register-password">Password</label>
+                            <input type="password" id="register-password" class="form-control" placeholder="Create a password">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="register-confirm">Confirm Password</label>
+                            <input type="password" id="register-confirm" class="form-control" placeholder="Confirm your password">
+                        </div>
+                        
+                        <button class="btn btn-primary" style="width: 100%; margin-top: 20px;">Register</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>QuizMaster</h3>
+                    <p>Create and take interactive quizzes with our easy-to-use platform. Test your knowledge and share with friends.</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-linkedin"></i></a>
+                    </div>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Quick Links</h3>
+                    <ul class="footer-links">
+                        <li><a href="#" data-section="home">Home</a></li>
+                        <li><a href="#" data-section="quiz-list">Browse Quizzes</a></li>
+                        <li><a href="#" data-section="quiz-creation">Create Quiz</a></li>
+                        <li><a href="#">About Us</a></li>
+                        <li><a href="#">Contact</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Contact Us</h3>
+                    <ul class="footer-links">
+                        <li><i class="fas fa-envelope"></i> hardi123@gmail.com</li>
+                        <li><i class="fas fa-phone"></i> +91 97122XXXXX</li>
+                        <li><i class="fas fa-map-marker-alt"></i> Manavadar,Junagadh,Gujrat</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="copyright">
+                <p>&copy; 2023 QuizMaster. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+<script src="script.js"></script>
+   
+</body>
+</html>
