@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>diwali_js_questions </title>
+</head>
+<body>
+    <script>
+        // 1. Display a welcome message using a variable
+let message = "Welcome to JavaScript!";
+console.log(message);
+
+// 2. Create variables with different data types and check their types
+let name = "Hardi";
+let age = 20;
+let isStudent = true;
+let marks = [90, 85, 88];
+console.log(typeof name, typeof age, typeof isStudent, typeof marks);
+
+// 3. Convert a string value to a number
+let strNum = "25";
+let num = Number(strNum);
+console.log(num);
+
+// 4. Round a decimal value using number methods
+let decimal = 7.56;
+console.log(Math.round(decimal));
+
+// 5. Generate a random number between 1 and 100
+console.log(Math.floor(Math.random() * 100) + 1);
+
+// 6. Find the square and cube of a number
+let n = 4;
+console.log("Square:", n ** 2);
+console.log("Cube:", n ** 3);
+
+// 7. Find the maximum and minimum from a given list of numbers
+let numbers = (5, 10, 2, 8, 15);
+let min= Math.min(numbers);
+// let max= Math.max(numbers);
+// console.log("max",max);
+
+console.log("min", min);
+
+
+// 8. Check whether a number is even or odd
+let numCheck = 7;
+console.log(numCheck % 2 === 0 ? "Even" : "Odd");
+
+// 9. Convert temperature from Celsius to Fahrenheit
+let celsius = 25;
+let fahrenheit = (celsius * 9) / 5 + 32;
+console.log(fahrenheit);
+
+// 10. Calculate simple interest using given values
+let p = 1000, r = 5, t = 2;
+let si = (p * r * t) / 100;
+console.log(si);
+
+// 11. Compare two numbers using comparison operators
+let a = 10, b = 15;
+console.log(a > b);
+console.log(a < b);
+console.log(a == b);
+
+// 12. Store the result of a comparison and check its data type
+let result = a < b;
+console.log(result, typeof result);
+
+// 13. Convert a number to a string
+
+
+// 14. Round a number to two decimal places
+let value = 12.3456;
+console.log(value.toFixed(2));
+
+// 15. Find the absolute difference between two numbers
+let x = 10, y = 6;
+console.log(Math.abs(x - y));
+
+// 16. Calculate the area of a circle using radius
+let radius = 5;
+let area = Math.PI * radius ** 2;
+console.log(area);
+
+// 17. Use increment and decrement operators on a variable
+let count = 10;
+count++;
+count--;
+console.log(count);
+
+// 18. Check the data type before and after converting a string to a number
+let val = "50";
+console.log(typeof val);
+val = Number(val);
+console.log(typeof val);
+
+// 19. Use compound assignment operators to update a variable
+let score = 10;
+score += 5;
+score -= 3;
+console.log(score);
+
+// 20. Find the square root and cube root of a number
+let number = 81;
+console.log("Square Root:", Math.sqrt(number));
+console.log("cube root:", Math.cbrt(number));
+
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+</head>
+<body>
+  <h1>
+    api call = <span id="count">0</span>
+    <button id="nextBtn">next</button>
+    <button id="prevBtn">prev</button>
+  </h1>
+
+  <script>
+    let count = 0;
+    const Span = document.getElementById("count");
+    const nextBtn = document.getElementById("nextBtn");
+    const prevBtn = document.getElementById("prevBtn");
+
+   
+    nextBtn.addEventListener("click", () => {
+      count++;
+      Span.textContent = count;
+    });
+
+
+    prevBtn.addEventListener("click", () => {
+      if (count > 0) { 
+        count--;
+        Span.textContent = count; 
+      }
+    });
+  </script>
+</body>
+</html>

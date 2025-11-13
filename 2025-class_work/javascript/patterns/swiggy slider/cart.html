@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Red Tape Sneakers</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f5f5f5;
+      padding: 20px;
+    }
+
+    .product {
+      max-width: 600px;
+      margin: auto;
+      background: #fff;
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .product img {
+      width: 100%;
+      border-radius: 8px;
+    }
+
+    .sizes {
+      margin-top: 20px;
+    }
+
+    .size-option {
+      display: inline-block;
+      border: 1px solid #ccc;
+      padding: 8px 15px;
+      border-radius: 4px;
+      margin: 5px;
+      cursor: pointer;
+    }
+
+    .size-option:hover {
+      background-color: #f0f0f0;
+    }
+
+    .size-option.active {
+      border-color: #000;
+      background-color: #ddd;
+    }
+
+    .price {
+      font-size: 22px;
+      font-weight: bold;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+<body>
+  <div class="product">
+    <img id="shoe-img" src="https://m.media-amazon.com/images/I/615h81se6-L.SY695.jpg" alt="Sneakers">
+
+    <h2>Red Tape Sneakers</h2>
+    <p>Men Colourblocked Round Toe Memory Foam Sneakers</p>
+
+    <div class="price">Price: ₹<span id="price-value">1079</span></div>
+
+    <div class="sizes">
+      <p><b>Select Size</b></p>
+      <div class="size-option" data-price="999">6</div>
+      <div class="size-option" data-price="1199">7</div>
+      <div class="size-option" data-price="1299">8</div>
+      <div class="size-option" data-price="1399">9</div>
+    </div>
+  </div>
+  <script>
+const sizes=document.querySelectorAll(".sizeoption");
+const price = document.getElementById("price-value");
+ sizes.forEach(e=> {
+    e.addEventListener("click",()=>{
+        sizes.forEach(ele=>ele.classlist.remove("active"));
+        e.classList.add("active");
+
+   
+    const newPrice = button.getAttribute("data-price");
+        priceValue.textContent = newPrice;
+         });
+ });
+ console.log(newPrice);
+ 
+  </script>
+</body>
+</html>

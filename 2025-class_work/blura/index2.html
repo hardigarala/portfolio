@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blura Bottle</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Helvetica Neue", Arial, sans-serif;
+    }
+
+    body {
+
+      overflow-x: hidden;
+      color: #111;
+      line-height: 1.6;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Navbar */
+    .navbar {
+      padding: 25px 60px;
+      display: flex;
+      justify-content: space-between;
+      gap: 60px;
+      font-size: 18px;
+      font-weight: 500;
+    }
+
+    header {
+      background: #E6F3FF;
+      /* back */
+    }
+
+    .navbar a {
+      text-decoration: none;
+      color: #222;
+      transition: 0.3s;
+    }
+
+    .navbar a:hover {
+      color: #0b63f6;
+    }
+
+    /* Hero Section */
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 60px 80px;
+      position: relative;
+      min-height: 90vh;
+      background: #E6F3FF;
+    }
+
+    .hero-text {
+      max-width: 480px;
+      position: relative;
+      z-index: 3;
+    }
+
+    .hero-text h1 {
+      font-size: 70px;
+      font-weight: 500;
+      line-height: 1.1;
+      margin-bottom: 20px;
+      color: #111;
+      font-family: serif;
+    }
+
+    .hero-text p {
+      font-size: 16px;
+      color: #555;
+      margin-bottom: 20px;
+    }
+
+    .price {
+      font-size: 22px;
+      font-weight: bold;
+      margin-bottom: 25px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #111;
+      color: #fff;
+      padding: 14px 26px;
+      border-radius: 40px;
+      font-size: 16px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: 0.3s;
+    }
+
+    .btn:hover {
+      background: #0b63f6;
+    }
+
+    .hero i {
+      padding: 0 10px 0 30px;
+    }
+
+    .hero-image {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .hero-image img {
+      width: 420px;
+      transform: rotate(-15deg);
+      position: relative;
+      z-index: 2;
+      transition: 0.4s ease;
+    }
+
+    .hover_image {
+      position: relative;
+      left: 169px;
+    }
+
+    .circle-bg {
+      position: absolute;
+      width: 500px;
+      height: 500px;
+      background: #CDE6FF;
+      border-radius: 50%;
+      z-index: 1;
+      right: 11%;
+    }
+
+    .bg-text {
+      position: absolute;
+      font-size: 206px;
+      font-weight: 800;
+      color: rgba(255, 255, 255, 0.5);
+      right: -12%;
+      top: 30%;
+      z-index: 2;
+    }
+
+
+    .wave-container {
+      width: 100%;
+      overflow: hidden;
+      line-height: 0;
+      background: #E6F3FF;
+      position: relative;
+    }
+
+    .wave-container svg {
+      position: relative;
+      display: block;
+      width: calc(250% + 1.3px);
+      height: 180px;
+    }
+
+    .wave-container .wave {
+      animation: moveWaves 12s cubic-bezier(0.36, 0.45, 0.63, 0.53) infinite;
+    }
+
+    @keyframes moveWaves {
+      0% {
+        transform: translateX(0);
+      }
+
+      100% {
+        transform: translateX(-50%);
+      }
+    }
+
+
+    /* Benefits Section */
+    .container {
+      width: 90%;
+      max-width: 1200px;
+      margin: auto;
+      padding: 80px 0;
+      display: flex;
+      gap: 50px;
+      align-items: flex-start;
+      background: #fff;
+    }
+
+    .left {
+      flex: 1;
+    }
+
+    .left h1 {
+      font-size: 28px;
+      font-weight: bold;
+      margin-bottom: 25px;
+    }
+
+    .benefits {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px 40px;
+    }
+
+    .benefits li {
+      list-style: none;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .benefits li i {
+      color: #0b2545;
+    }
+
+    .right {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .card {
+      background: #fff;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0px 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .card h2 {
+      font-size: 50px;
+      margin-bottom: 10px;
+    }
+
+    .card p {
+      font-size: 14px;
+      color: #555;
+    }
+
+    .image-card {
+      background: url(./assets/img/Rectangle\ 65.png) no-repeat center/cover;
+      border-radius: 15px;
+    }
+
+    /* Hover effect for cards */
+    .card {
+      background: #fff;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0px 2px 6px rgba(0, 0, 0, 0.08);
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .card:hover {
+      transform: translateY(-10px) scale(1.05);
+      box-shadow: 0px 10px 25px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Dark card hover (keep color but still lift) */
+    .card.dark:hover {
+      background: #0b2545;
+      color: white;
+      transform: translateY(-10px) scale(1.05);
+      box-shadow: 0px 10px 25px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Image card hover (zoom effect) */
+    .image-card {
+      background: url(./assets/img/Rectangle\ 65.png) no-repeat center/cover;
+      border-radius: 15px;
+      transition: all 0.4s ease;
+    }
+
+    .image-card:hover {
+      transform: translateY(-10px) scale(1.05);
+      box-shadow: 0px 10px 25px rgba(0, 0, 0, 0.15);
+      background-size: 110%;
+      /* zoom-in effect */
+    }
+
+    /* Responsive */
+    @media(max-width: 950px) {
+      .hero {
+        flex-direction: column;
+        text-align: center;
+        padding: 40px 20px;
+      }
+
+      .hero-text h1 {
+        font-size: 48px;
+      }
+
+      .hero-image img {
+        width: 420px;
+        transform: rotate(-15deg);
+        position: relative;
+        z-index: 3;
+      }
+
+      .circle-bg {
+        width: 300px;
+        height: 300px;
+      }
+
+      .bg-text {
+        font-size: 80px;
+        top: 50%;
+      }
+
+      .container {
+        flex-direction: column;
+      }
+    }
+
+    /* circle------------- */
+
+    .circle_text {
+      font-family: Arial, sans-serif;
+      font-size: 18px;
+      fill: #333;
+      letter-spacing: 3px;
+      z-index: 2;
+    }
+
+    .circle-text1 {
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      top: 3px;
+      right: 338px;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .svg-circle {
+      width: 66%;
+      height: 100%;
+      transform: rotate(-186deg);
+      animation: rotateCircle 12s linear infinite;
+      transform-origin: 50% 50%;
+    }
+
+    @keyframes rotateCircle {
+      from {
+        transform: rotate(0deg);
+      }
+
+      to {
+        transform: rotate(360deg);
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Navbar -->
+  <header class="row">
+    <div class="navbar">
+      <a href="./index.html">Products</a>
+      <a href="./index.html">Our Story</a>
+      <a href="./index.html">Journal</a>
+      <a href="#">Contact</a>
+    </div>
+    <div class="navbar"><a><i class="fa-solid fa-bag-shopping"></i></a></div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-text">
+      <h1>Blura<br>Bottle</h1>
+      <p>Find the perfect bottle for any occasion. Shop your favourite style, design and colour of water bottles.
+        Filters. Sort by. Featured. Best selling.</p>
+      <div class="price">$85</div>
+      <a href="#" class="btn">Shop Now <i class="fa-solid fa-circle-chevron-right"></i></a>
+    </div>
+
+    <div class="hero-image">
+      <div class="circle-bg"></div>
+      <div class="circle-text1">
+        <svg viewBox="0 0 300 300" class="svg-circle">
+          <!-- Create a circular path -->
+          <path id="circlePath" d="M150,150 m-120,0 a120,120 0 1,1 240,0 a120,120 0 1,1 -240,0" fill="none" />
+
+          <!-- Attach text to path -->
+          <text class="circle_text">
+            <textPath href="#circlePath" startOffset="0%">
+              • Aurora Bottle • Aurora Bottle • Aurora Bottle • Aurora Bottle • Aurora Bottle • Aurora Bottle
+            </textPath>
+          </text>
+        </svg>
+      </div>
+      <div class="bg-text">Aurora</div>
+      <img src="./assets/img/image 11.png" alt="Blura Bottle" class="hover_image">
+    </div>
+  </section>
+
+
+  <!-- Wave at the end of Hero -->
+  <div class="wave-container">
+    <svg viewBox="0 0 1200 200" preserveAspectRatio="none">
+      <!-- Top Layer -->
+      <path d="M0,80 C300,160 900,0 1200,80 L1200,200 L0,200 Z" fill="#cce7ff" class="wave"></path>
+      <!-- Middle Layer -->
+      <path d="M0,100 C400,180 800,20 1200,100 L1200,200 L0,200 Z" fill="#b3dbff" opacity="0.7" class="wave"></path>
+      <!-- Bottom Layer -->
+      <path d="M0,120 C500,200 700,40 1200,120 L1200,200 L0,200 Z" fill="#99ceff" opacity="0.5" class="wave"></path>
+    </svg>
+  </div>
+
+
+
+  <!-- Benefits Section -->
+  <section class="container">
+    <div class="left">
+      <h1>Health starts with the right water as a source of energy</h1>
+      <ul class="benefits">
+        <li><i class="fa-solid fa-circle-check"></i>Increased Energy</li>
+        <li><i class="fa-solid fa-circle-check"></i>Better Sleep</li>
+        <li><i class="fa-solid fa-circle-check"></i>Strong Immunity</li>
+        <li><i class="fa-solid fa-circle-check"></i>Healthy Heart</li>
+        <li><i class="fa-solid fa-circle-check"></i>Weight Control</li>
+        <li><i class="fa-solid fa-circle-check"></i>Longevity</li>
+        <li><i class="fa-solid fa-circle-check"></i>Healthy Skin</li>
+        <li><i class="fa-solid fa-circle-check"></i>Good Digestion</li>
+        <li><i class="fa-solid fa-circle-check"></i>Mood Improvement</li>
+        <li><i class="fa-solid fa-circle-check"></i>Bone Strength</li>
+      </ul>
+    </div>
+
+    <div class="right">
+      <div class="card">
+        <h2>Ca2+</h2>
+        <p>15-70 mg/l<br>Strengthens bones and teeth and affects the softness of water</p>
+      </div>
+      <div class="card dark">
+        <h2>Mg2+</h2>
+        <p>5.2-43 mg/l<br>Magnesium supports the functioning of the heart and muscles</p>
+      </div>
+      <div class="card image-card"></div>
+      <div class="card">
+        <h2>Na+</h2>
+        <p>5-50 mg/l<br>Sodium is necessary for fluid balance in the body</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tilt Effect JS -->
+  <script>
+    const can = document.querySelector(".hero-image img");
+    can.addEventListener("mouseenter", () => {
+      can.style.transform = "rotate(-10deg) scale(1.05)";
+    });
+    can.addEventListener("mouseleave", () => {
+      can.style.transform = "rotate(-15deg) scale(1)";
+    });
+  </script>
+
+</body>
+
+</html>

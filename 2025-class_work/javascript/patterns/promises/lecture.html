@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>promises examples</title>
+</head>
+
+<body>
+    <script>
+        // let myPromise = new Promise((resolve, reject) => {
+        //     let success = false;
+
+        //     if (success) {
+        //         resolve("Operation successful!");
+        //     } else {
+        //         reject("Something went wrong.");
+        //     }
+        // });
+
+        // // Consuming the promise
+        // myPromise
+        //     .then(result => console.log(result))   // if resolved
+        //     .catch(error => console.log(error))   // if rejected
+        //     // .finally(() => console.log("Done")); 
+
+
+//             new Promise((resolve) => {
+//   resolve(1);
+// })
+//   .then(num => num * 2)   // 4
+//   .then(num => num * 3)   // 12
+//   .then(num => console.log(num)); // 12
+
+
+
+
+  fetch("https://jsonplaceholder.typicode.com/posts/1")
+  .then(response => response.json())  // parsing JSON
+  .then(data => console.log(data))    // handle data
+  .catch(error => console.error("Error:", error));
+
+    </script>
+</body>
+
+</html>

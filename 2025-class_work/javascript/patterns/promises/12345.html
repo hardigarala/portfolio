@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Promise</title>
+  <style>
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-around;
+      gap: 20px;
+    }
+
+    .card {
+      width: 18rem;
+    }
+  </style>
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" />
+</head>
+
+<body>
+
+  <div class="container text-center my-4">
+    <div class="mb-4">
+      <label for="categorySelect" class="fw-bold me-2">Choose Category:</label>
+      <select id="categorySelect">
+        <option value="all">All</option>
+        <option value="men's clothing">Men's Clothing</option>
+        <option value="women's clothing">Women's Clothing</option>
+        <option value="jewelery">Jewelery</option>
+        <option value="electronics">Electronics</option>
+      </select>
+    </div>
+  </div>
+
+  <div id="box" class="row"></div>
+
+  <script>
+    let box = document.getElementById("box");
+    let category = document.getElementById("categorySelect");
+    let allData = []; // to store original data
+
+    // Fetch API data
+    fetch("https://fakestoreapi.com/products")
+      .then((response) => response.json())
+      .then((data) => {
+        allData = data; // store all data
+        displayProducts(allData); // show all initially
+
+        // Add change event for filter
+        category.addEventListener('change', function (e) {
+          const selectedCategory = e.target.value;
+          let filteredData = [];
+
+          if (selectedCategory === "all") {
+            // show all products
+            filteredData = allData;
+          } else if (selectedCategory === "men's clothing") {
+            filteredData = allData.filter((item) => item.category === "men's clothing");
+          } else if (selectedCategory === "women's clothing") {
+            filteredData = allData.filter((item) => item.category === "women's clothing");
+          } else if (selectedCategory === "jewelery") {
+            filteredData = allData.filter((item) => item.category === "jewelery");
+          } else if (selectedCategory === "electronics") {
+            filteredData = allData.filter((item) => item.category === "electronics");
+          } else {
+            filteredData = []; // in case of unexpected value
+          }
+
+          displayProducts(filteredData); // show filtered data
+        });
+      });
+
+    // Function to display product cards
+    function displayProducts(data) {
+      box.innerHTML = ""; // clear previous cards
+      data.forEach(product => {
+        box.innerHTML += `
+          <div class="card">
+            <img src="${product.image}" class="card-img-top" alt="Product Image">
+            <div class="card-body">
+              <h5 class="card-title">${product.title}</h5>
+              <p class="card-text">$${product.price}</p>
+              <a href="#" class="btn btn-primary">View</a>
+            </div>
+          </div>`;
+      });
+    }
+  </script>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

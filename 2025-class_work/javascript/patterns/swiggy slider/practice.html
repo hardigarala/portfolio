@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Red Tape Sneakers</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .product-container {
+            display: flex;
+            flex-wrap: wrap;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .product-image {
+            flex: 1;
+            min-width: 300px;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #f9f9f9;
+        }
+
+        .product-image img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .product-details {
+            flex: 1;
+            min-width: 300px;
+            padding: 30px;
+        }
+
+        .brand {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .product-title {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .rating {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .stars {
+            color: #ffc107;
+            font-size: 16px;
+        }
+
+        .rating-value {
+            margin-left: 8px;
+            font-size: 14px;
+        }
+
+        .rating-count {
+            margin-left: 5px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .pricing {
+            margin-bottom: 20px;
+        }
+
+        .current-price {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .original-price {
+            text-decoration: line-through;
+            color: #999;
+            margin-left: 10px;
+        }
+
+        .discount {
+            color: #e53935;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .colors-section {
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .color-options {
+            display: flex;
+            gap: 10px;
+        }
+
+        .color-option {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .color-option.active {
+            border-color: #333;
+        }
+
+        .color-option.red {
+            background-color: #e53935;
+        }
+
+        .color-option.blue {
+            background-color: #1e88e5;
+        }
+
+        .color-option.black {
+            background-color: #212121;
+        }
+
+        .color-option.white {
+            background-color: #f5f5f5;
+            border: 1px solid #ddd;
+        }
+
+        .size-section {
+            margin-bottom: 25px;
+        }
+
+        .size-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .size-chart {
+            color: #1e88e5;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .size-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .size-option {
+            width: 50px;
+            height: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .size-option:hover {
+            border-color: #666;
+        }
+
+        .size-option.selected {
+            border-color: #333;
+            background-color: #f0f0f0;
+        }
+
+        .actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .add-to-bag {
+            flex: 3;
+            padding: 15px;
+            background-color: #333;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .add-to-bag:hover {
+            background-color: #555;
+        }
+
+        .wishlist {
+            flex: 1;
+            padding: 15px;
+            background-color: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .wishlist:hover {
+            background-color: #f9f9f9;
+        }
+
+        .wishlist svg {
+            width: 20px;
+            height: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="product-container">
+            <div class="product-image">
+                <img src="https://m.media-amazon.com/images/I/615h81se6-L.SY695.jpg" alt="">
+
+
+
+                </svg>
+            </div>
+            <div class="product-details">
+                <div class="brand">Red Tape</div>
+                <h1 class="product-title">
+                    Men Colourblocked Round Toe Memory Foam Sneakers
+                </h1>
+
+                <div class="rating">
+                    <div class="stars">★★★★★</div>
+                    <span class="rating-value">4.4</span>
+                    <span class="rating-count">| 2.3k Ratings</span>
+                </div>
+
+                <div class="pricing">
+                    <span class="current-price">$1079</span>
+                    <span class="original-price">$7199</span>
+                    <span class="discount">(85% OFF)</span>
+                </div>
+
+                <div class="colors-section">
+                    <div class="section-title">MORE COLORS</div>
+                    <div class="color-options">
+                        <div class="color-option red active"></div>
+                        <div class="color-option blue"></div>
+                        <div class="color-option black"></div>
+                        <div class="color-option white"></div>
+                    </div>
+                </div>
+
+                <div class="size-section">
+                    <div class="size-header">
+                        <div class="section-title">SELECT SIZE (UK Size)</div>
+                        <a href="#" class="size-chart">SIZE CHART ></a>
+                    </div>
+                    <div class="size-options">
+                        <!-- Sizes will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <div class="actions">
+                    <button class="add-to-bag">ADD TO BAG</button>
+                    <button class="wishlist">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path
+                                d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z">
+                            </path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const products = {
+            white: {
+                img: 'https://images.meesho.com/images/products/455205699/vzm7t_512.avif?width=512',
+                rating: "4.6",
+
+                discount: "80%off",
+                sizes: {
+                    6: 999,
+                    7: 1199,
+                    8: 1299,
+                    9: 1399,
+                }
+
+            }
+            ,
+            blue: {
+                img: 'https://images.meesho.com/images/products/339678367/lct7q_512.avif?width=512',
+                rating: "4.6",
+
+                discount: "80%off",
+                sizes: {
+                    6: 999,
+                    7: 1199,
+                    8: 1299,
+                    9: 1399,
+                }
+
+            },
+            black: {
+                img: 'https://images.meesho.com/images/products/448076833/qh2z1_512.avif?width=512',
+                rating: "4.6",
+
+                discount: "80%off",
+                sizes: {
+                    6: 999,
+                    7: 1199,
+                    8: 1299,
+                    9: 1399,
+                }
+
+
+            }
+            , gray: {
+                img: 'https://images.meesho.com/images/products/410128757/8npxo_512.avif?width=512',
+                rating: "4.6",
+
+                discount: "80%off",
+                sizes: {
+                    6: 999,
+                    7: 1199,
+                    8: 1299,
+                    9: 1399,
+                }
+
+
+            }
+        }
+        console.log(products.gray);
+        const size = querySelector('.sizeoption');
+        const sizes = [6, 7, 8, 9];
+        sizes.forEach((e) => {
+            const div = document.createElement("div");
+            div.classList.add("sizeoption");
+            div.textContent = sizes;
+
+            sizeoption.appendChild(div);
+        })
+        console.log(sizes);
+
+
+    </script>
+</body>
+
+</html>

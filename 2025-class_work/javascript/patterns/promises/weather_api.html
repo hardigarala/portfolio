@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>weather_API</title>
+</head>
+
+<body>
+    
+    <script>
+        fetch ("https://api.openweathermap.org/data/2.5/weather?lat={lat}&lon={lon}&appid={API key}")
+        .then((response) => response.json()
+        )
+        .then((data) => {
+            console.log(data);
+        });
+        
+      function showProduct(index) {
+        let product = products[index];
+        box.innerHTML = `
+          <div class="card shadow">
+            <img src="${product.image}" class="card-img-top p-3" alt="${product.title}">
+            <div class="card-body">
+              <h5 class="card-title">${product.title}</h5>
+              <p class="text-success fw-bold">$${product.price}</p>
+              <p class="card-text">${product.description.substring(0, 100)}...</p>
+              <a href="#" class="btn btn-primary">Buy Now</a>
+            </div>
+          </div>
+        `;
+      }
+
+    </script>
+</body>
+
+</html>

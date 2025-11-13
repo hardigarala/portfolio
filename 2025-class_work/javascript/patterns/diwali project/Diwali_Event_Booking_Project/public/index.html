@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LiveBeat — Live Concert Booking</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    :root{
+      --bg-1: #0f0326; /* deep indigo */
+      --accent-1: #ff2df7; /* magenta */
+      --accent-2: #00ffd5; /* neon aqua */
+      --accent-3: #ffd300; /* bright yellow */
+      --card-bg: rgba(255,255,255,0.04);
+      --glass: rgba(255,255,255,0.03);
+    }
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: radial-gradient(1200px 600px at 10% 10%, rgba(255,45,183,0.08), transparent),
+                  radial-gradient(900px 500px at 90% 90%, rgba(0,255,213,0.05), transparent),
+                  var(--bg-1);
+      color:#fff;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      overflow-x:hidden;
+    }
+
+    /* Header */
+    .navbar{
+      background: linear-gradient(90deg, rgba(255,45,183,0.06), rgba(0,255,213,0.03));
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+      backdrop-filter: blur(6px);
+    }
+    .brand-mark{
+      width:42px;height:42px;border-radius:8px;display:inline-grid;place-items:center;
+      background: linear-gradient(135deg,var(--accent-1),var(--accent-2));
+      box-shadow: 0 6px 18px rgba(0,0,0,0.45), 0 0 24px rgba(255,45,183,0.08);
+    }
+
+    /* Hero */
+    .hero{
+      padding:4rem 0 3rem;
+      position:relative;
+      overflow:hidden;
+    }
+    .hero .lead{opacity:.9}
+    .hero .stage{
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+      border-radius: 18px;
+      padding:1.25rem;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+      border: 1px solid rgba(255,255,255,0.03);
+    }
+    .pulse-btn{
+      background: linear-gradient(90deg,var(--accent-1),var(--accent-2),var(--accent-3));
+      color:#0b0420;font-weight:700;border:none;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.45);
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .pulse-btn:active{transform:scale(.98)}
+    .neon-text{
+      background: linear-gradient(90deg,var(--accent-1),var(--accent-2),var(--accent-3));
+      -webkit-background-clip:text;background-clip:text;color:transparent;
+      font-weight:800;
+    }
+
+    /* Cards */
+    .event-card{
+      background: var(--card-bg);
+      border: 1px solid rgba(255,255,255,0.03);
+      border-radius:14px;
+      overflow:hidden;
+      transition: transform .25s cubic-bezier(.2,.9,.2,1), box-shadow .25s;
+    }
+    .event-card:hover{ transform: translateY(-8px); box-shadow:0 20px 50px rgba(0,0,0,0.6) }
+
+    .event-badge{
+      display:inline-block;padding:.25rem .6rem;border-radius:999px;font-size:.75rem;font-weight:700;
+      background: linear-gradient(90deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+      color: #fff; border: 1px solid rgba(255,255,255,0.02);
+    }
+
+    /* Prebooking card */
+    .prebook-card{ background: linear-gradient(90deg, rgba(255,255,255,0.02), transparent); border-radius:12px; border:1px solid rgba(255,255,255,0.03) }
+
+    /* Floating music notes */
+    .note {
+      position:absolute; font-size:20px; opacity:0.08; transform:translateY(0);
+      filter: drop-shadow(0 6px 12px rgba(0,0,0,0.6));
+      pointer-events:none;
+    }
+
+    /* Canvas for particles */
+    #particles-canvas{ position:fixed; left:0; top:0; width:100%; height:100%; z-index:0; pointer-events:none; }
+
+    main{ position:relative; z-index:2; }
+
+    footer{ margin-top:2.5rem; padding:2.5rem 0; border-top:1px solid rgba(255,255,255,0.03); color: #dfe9ffcc }
+
+    .toast-wrap { position: fixed; top: 1rem; right: 1rem; z-index: 9999; }
+
+    @media(min-width:992px){
+      .hero{ padding:6rem 0 4rem }
+    }
+
+  </style>
+</head>
+<body>
+  <!-- particles canvas -->
+  <canvas id="particles-canvas" aria-hidden="true"></canvas>
+
+  <!-- Header -->
+  <header class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="#">
+        <div class="brand-mark" aria-hidden>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 21l18-9L3 3v18z" fill="#fff" opacity=".85"/></svg>
+        </div>
+        <div>
+          <div style="line-height:1;font-weight:800">Live<span class="neon-text">Beat</span></div>
+          <small class="text-muted" style="font-weight:600;opacity:.7">Concerts · Tickets · Live Vibes</small>
+        </div>
+      </a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <nav class="collapse navbar-collapse" id="navMenu">
+        <ul class="navbar-nav ms-auto align-items-lg-center">
+          <li class="nav-item"><a class="nav-link active" href="#home">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="#events">Concerts</a></li>
+          <li class="nav-item"><a class="nav-link" href="#artists">Artists</a></li>
+          <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section id="home" class="hero">
+      <div class="container">
+        <div class="row align-items-center gy-4">
+          <div class="col-lg-6">
+            <h1 class="display-4 fw-bold">Experience the <span class="neon-text">Beat Live</span></h1>
+            <p class="lead">Reserve tickets for electrifying live concerts — from underground DJs to big-stage acts. Limited capacity — get your spot now.</p>
+            <div class="d-flex gap-3">
+              <a href="#events" class="btn pulse-btn btn-lg">Browse Concerts</a>
+              <button id="countdownToggle" class="btn btn-outline-light btn-lg">Show Countdown</button>
+            </div>
+            <div class="mt-4 text-muted small">Next major night: <strong id="main-date">--</strong></div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="stage p-4">
+              <div class="row g-3">
+                <div class="col-6">
+                  <div style="height:120px;border-radius:12px;background:linear-gradient(135deg, rgba(255,45,183,0.06), rgba(0,255,213,0.03));display:flex;align-items:center;justify-content:center;">
+                    <div class="text-center">
+                      <div style="font-weight:800;font-size:1.1rem">Live DJ Sets</div>
+                      <small class="text-muted">Bass, House, Trance</small>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div style="height:120px;border-radius:12px;background:linear-gradient(135deg, rgba(255,215,0,0.04), rgba(255,45,183,0.03));display:flex;align-items:center;justify-content:center;">
+                    <div class="text-center">
+                      <div style="font-weight:800;font-size:1.1rem">VIP Experience</div>
+                      <small class="text-muted">Backstage & Meetups</small>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-12">
+                  <div style="height:80px;border-radius:10px;background:linear-gradient(90deg, rgba(255,255,255,0.02), transparent);display:flex;align-items:center;justify-content:space-between;padding:0 1rem;">
+                    <div><strong>Glow Wristband</strong> included for first 200 attendees</div>
+                    <div class="text-end text-muted small">Limited</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div> <!-- container -->
+    </section>
+
+    <!-- Concerts / Events -->
+    <section id="events" class="py-5">
+      <div class="container">
+
+        <!-- Pre-Booking (above events) -->
+        <div class="row mb-4">
+          <div class="col-12">
+            <div class="prebook-card p-3">
+              <h4 class="mb-3">Reserve Tickets — Pre-Book Your Spot</h4>
+              <form id="prebookForm" class="row g-2 align-items-end">
+                <div class="col-md-4">
+                  <label class="form-label">Choose Concert <span style="color: #ffd57a">*</span></label>
+                  <select id="pre_event" class="form-select" required></select>
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label">Full Name <span style="color: #ffd57a">*</span></label>
+                  <input id="pre_name" type="text" class="form-control" placeholder="Your name" required>
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label">Email <span style="color: #ffd57a">*</span></label>
+                  <input id="pre_email" type="email" class="form-control" placeholder="you@domain.com" required>
+                </div>
+                <div class="col-md-2">
+                  <label class="form-label">Tickets <span style="color: #ffd57a">*</span></label>
+                  <input id="pre_tickets" type="number" min="1" max="10" value="1" class="form-control" required>
+                </div>
+                <div class="col-12 text-end">
+                  <button id="prebookSubmit" class="btn btn-lg" style="background:linear-gradient(90deg,var(--accent-1),var(--accent-2)); color:#0b0420">Pre-Book & Save</button>
+                  <small class="text-muted ms-3">Bookings saved to server (Excel)</small>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h2 class="h3">Upcoming Concerts</h2>
+          <div class="d-flex gap-2">
+            <select id="filterType" class="form-select form-select-sm"><option value="all">All Genres</option></select>
+            <select id="filterLocation" class="form-select form-select-sm"><option value="all">All Cities</option></select>
+            <input id="filterDate" type="date" class="form-control form-control-sm" />
+          </div>
+        </div>
+
+        <!-- Events Grid -->
+        <div id="eventsGrid" class="row g-3"></div>
+
+        <!-- Bookings list -->
+        <div class="mt-4">
+          <h5>Your Recent Reservations</h5>
+          <div id="bookings" class="bookings-list row g-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Artists (simple showcase) -->
+    <section id="artists" class="py-5 bg-dark bg-opacity-6">
+      <div class="container">
+        <h3>Featured Artists</h3>
+        <div class="row g-3 mt-3">
+          <div class="col-md-3">
+            <div class="p-3" style="background:var(--glass);border-radius:10px;">
+              <div style="font-weight:700">DJ Nova</div>
+              <div class="text-muted small">Trance · Live Set</div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="p-3" style="background:var(--glass);border-radius:10px;">
+              <div style="font-weight:700">The Pulse</div>
+              <div class="text-muted small">Indie Electronic</div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="p-3" style="background:var(--glass);border-radius:10px;">
+              <div style="font-weight:700">Raga Remix</div>
+              <div class="text-muted small">Bollywood EDM</div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="p-3" style="background:var(--glass);border-radius:10px;">
+              <div style="font-weight:700">Midnight Synth</div>
+              <div class="text-muted small">Ambient / Chill</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact" class="py-5">
+      <div class="container">
+        <div class="row align-items-center">
+          <div class="col-md-6">
+            <h4>Contact & Support</h4>
+            <p class="text-muted">Need help with group bookings or VIP access? Email support@livebeat.test</p>
+          </div>
+          <div class="col-md-6">
+            <form id="newsletterForm" class="d-flex">
+              <input id="newsletterEmail" type="email" class="form-control me-2" placeholder="Stay in the loop" required />
+              <button class="btn btn-outline-light">Subscribe</button>
+            </form>
+            <div id="newsletterMsg" class="mt-2 small text-success" role="status" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="container text-center">
+        <p style="opacity:.85">© <span id="year"></span> LiveBeat · Follow us on social for updates</p>
+      </div>
+    </footer>
+
+  </main>
+
+  <!-- Booking Modal -->
+  <div class="modal fade" id="bookModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content text-dark">
+        <div class="modal-header">
+          <h5 class="modal-title">Reserve Tickets</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="bookingForm" class="p-3" novalidate>
+          <input type="hidden" id="bookingEventId" />
+          <div class="mb-3">
+            <label class="form-label">Concert</label>
+            <input id="bookingEventName" class="form-control" readonly />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Full Name</label>
+            <input id="bookingName" type="text" class="form-control" required />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Email</label>
+            <input id="bookingEmail" type="email" class="form-control" required />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Number of Tickets</label>
+            <input id="bookingCount" type="number" min="1" max="10" value="1" class="form-control" required />
+          </div>
+          <div class="d-flex justify-content-end gap-2">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary">Confirm & Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast container -->
+  <div class="toast-wrap" id="toastWrap" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // -------------------- Events Data (concert-themed) --------------------
+    const eventsData = [
+      {id:11,name:'Neon Nights — DJ Nova',date:'2025-11-02',location:'Mumbai',type:'EDM',price:1200},
+      {id:12,name:'Bollywood Beats Live',date:'2025-10-30',location:'Delhi',type:'Bollywood EDM',price:800},
+      {id:13,name:'Midnight Synth Experience',date:'2025-11-08',location:'Bengaluru',type:'Ambient',price:600},
+      {id:14,name:'Rockwave — The Pulse',date:'2025-11-15',location:'Pune',type:'Rock-Electronic',price:1000},
+      {id:15,name:'Sunset Chill — Acoustic Set',date:'2025-10-26',location:'Goa',type:'Acoustic',price:400}
+    ];
+
+    // In-memory UI bookings list
+    let bookings = [];
+
+    // DOM refs
+    const eventsGrid = document.getElementById('eventsGrid');
+    const filterType = document.getElementById('filterType');
+    const filterLocation = document.getElementById('filterLocation');
+    const filterDate = document.getElementById('filterDate');
+    const bookingsEl = document.getElementById('bookings');
+    const mainDateEl = document.getElementById('main-date');
+
+    // Prebook refs
+    const prebookForm = document.getElementById('prebookForm');
+    const preEvent = document.getElementById('pre_event');
+    const preName = document.getElementById('pre_name');
+    const preEmail = document.getElementById('pre_email');
+    const preTickets = document.getElementById('pre_tickets');
+    const preSubmitBtn = document.getElementById('prebookSubmit');
+
+    // init year & main date
+    document.getElementById('year').textContent = new Date().getFullYear();
+    const mainConcertDate = new Date('2025-11-02T20:00:00');
+    mainDateEl.textContent = mainConcertDate.toLocaleString();
+
+    // populate filters & prebook select
+    function populateFilters() {
+      const types = ['all', ...new Set(eventsData.map(e => e.type))];
+      const locs = ['all', ...new Set(eventsData.map(e => e.location))];
+      types.forEach(t => filterType.add(new Option(t,t)));
+      locs.forEach(l => filterLocation.add(new Option(l,l)));
+      eventsData.forEach(ev => preEvent.add(new Option(`${ev.name} — ${ev.date} (${ev.location})`, ev.id)));
+    }
+
+    // render event cards
+    function renderEvents(list){
+      eventsGrid.innerHTML = '';
+      if(list.length === 0){ eventsGrid.innerHTML = '<p class="text-muted">No concerts found.</p>'; return; }
+      list.forEach(ev => {
+        const col = document.createElement('div'); col.className = 'col-sm-6 col-lg-4';
+        col.innerHTML = `
+          <article class="event-card h-100 p-3">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <div class="event-badge">${ev.type}</div>
+              <div class="text-end text-muted small">${ev.location}</div>
+            </div>
+            <h5 class="fw-bold">${ev.name}</h5>
+            <p class="text-muted mb-2">Date: <strong>${ev.date}</strong></p>
+            <div class="mt-auto d-flex justify-content-between align-items-center">
+              <div style="font-weight:800; color:var(--accent-3)">₹${ev.price}</div>
+              <div>
+                <button class="btn btn-sm btn-outline-light me-2 book-btn" data-id="${ev.id}">Book</button>
+                <button class="btn btn-sm" style="background:linear-gradient(90deg,var(--accent-1),var(--accent-2)); color:#0b0420" data-id="${ev.id}" onclick="openBookingModal(event)">Reserve</button>
+              </div>
+            </div>
+          </article>`;
+        eventsGrid.appendChild(col);
+      });
+      document.querySelectorAll('.book-btn').forEach(b => b.addEventListener('click', openBookingModal));
+    }
+
+    function filterAndRender(){
+      let t = filterType.value, l = filterLocation.value, d = filterDate.value;
+      let list = eventsData.slice();
+      if(t !== 'all') list = list.filter(x => x.type === t);
+      if(l !== 'all') list = list.filter(x => x.location === l);
+      if(d) list = list.filter(x => x.date === d);
+      renderEvents(list);
+    }
+
+    populateFilters();
+    renderEvents(eventsData);
+    filterType.addEventListener('change', filterAndRender);
+    filterLocation.addEventListener('change', filterAndRender);
+    filterDate.addEventListener('change', filterAndRender);
+
+    // Booking modal logic
+    const bookModalEl = document.getElementById('bookModal');
+    const bookModal = new bootstrap.Modal(bookModalEl);
+    const bookingForm = document.getElementById('bookingForm');
+
+    function openBookingModal(e){
+      // support both button onclick and event listener
+      const target = e.currentTarget || e.target;
+      const id = Number(target.dataset.id || target.getAttribute('data-id'));
+      const ev = eventsData.find(x => x.id === id);
+      if(!ev) return showToast('Event not found', 'danger');
+      document.getElementById('bookingEventId').value = ev.id;
+      document.getElementById('bookingEventName').value = `${ev.name} — ${ev.date}`;
+      document.getElementById('bookingCount').value = 1;
+      document.getElementById('bookingName').value = '';
+      document.getElementById('bookingEmail').value = '';
+      bookModal.show();
+    }
+
+    bookingForm.addEventListener('submit', function(evt){
+      evt.preventDefault();
+      const id = Number(document.getElementById('bookingEventId').value);
+      const name = document.getElementById('bookingName').value.trim();
+      const email = document.getElementById('bookingEmail').value.trim();
+      const count = Number(document.getElementById('bookingCount').value);
+      if(!name || !email || !count || count < 1 || count > 10){ showToast('Fill fields correctly (1-10 tickets).','danger'); return; }
+      const ev = eventsData.find(x => x.id === id);
+      const booking = { id: Date.now(), eventId: id, name, email, count, eventName: ev.name, date: ev.date, location: ev.location, price: ev.price };
+      bookings.push(booking);
+      bookModal.hide();
+      renderBookings();
+      showToast(`Reserved ${count} ticket(s) for ${ev.name}`, 'success');
+    });
+
+    function renderBookings(){
+      bookingsEl.innerHTML = '';
+      if(bookings.length === 0){ bookingsEl.innerHTML = '<p class="text-muted">No reservations yet.</p>'; return; }
+      bookings.slice().reverse().forEach(b => {
+        const col = document.createElement('div'); col.className = 'col-12 col-md-6';
+        col.innerHTML = `<div class="p-3" style="background:var(--card-bg);border-radius:10px;"><div class="d-flex justify-content-between"><div><strong>${b.eventName}</strong><div class="small text-muted">${b.date} • ${b.location}</div></div><div class="text-end"><div>×${b.count}</div><div class="small">By ${escapeHtml(b.name)}</div></div></div></div>`;
+        bookingsEl.appendChild(col);
+      });
+    }
+
+    function escapeHtml(s){ return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c])); }
+
+    // ---------- Pre-booking form submits to backend /api/bookings ----------
+    prebookForm.addEventListener('submit', async function(e){
+      e.preventDefault();
+      const eventId = Number(preEvent.value);
+      const name = preName.value.trim();
+      const email = preEmail.value.trim();
+      const count = Number(preTickets.value);
+      if(!eventId || !name || !email || !count || count < 1 || count > 10){ showToast('Please complete the form correctly (1-10).','danger'); return; }
+      const ev = eventsData.find(x => x.id === eventId);
+      if(!ev) return showToast('Selected concert not found','danger');
+      // Prevent booking past events (client check)
+      const evDate = new Date(ev.date); const today = new Date(); today.setHours(0,0,0,0);
+      if(evDate < today) return showToast('Cannot pre-book past concerts','danger');
+
+      const payload = { eventId: ev.id, eventName: ev.name, date: ev.date, location: ev.location, name, email, count, price: ev.price };
+
+      preSubmitBtn.disabled = true; preSubmitBtn.textContent = 'Saving...';
+      try {
+        const res = await fetch('/api/bookings', {
+          method: 'POST',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify(payload)
+        });
+        const dataText = await res.text();
+        // Some servers may send plain text on error; try to parse JSON safely
+        let data = null;
+        try { data = dataText ? JSON.parse(dataText) : {}; } catch(err){ data = { message: dataText }; }
+        if(!res.ok) throw new Error(data.error || data.message || 'Server error');
+
+        // On success, add to UI bookings and reset form
+        bookings.push({ id: Date.now(), eventId: ev.id, name, email, count, eventName: ev.name, date: ev.date, location: ev.location, price: ev.price });
+        renderBookings();
+        showToast(`Saved booking — ref: ${data.bookingId || 'n/a'}`, 'success');
+        prebookForm.reset(); preEvent.selectedIndex = 0;
+      } catch (err) {
+        console.error('Prebook error:', err);
+        showToast('Could not save booking: ' + err.message, 'danger');
+      } finally {
+        preSubmitBtn.disabled = false; preSubmitBtn.textContent = 'Pre-Book & Save';
+      }
+    });
+
+    // Newsletter
+    const newsletterForm = document.getElementById('newsletterForm');
+    const newsletterMsg = document.getElementById('newsletterMsg');
+    newsletterForm.addEventListener('submit', function(e){ e.preventDefault(); const em = document.getElementById('newsletterEmail').value.trim(); if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(em)){ newsletterMsg.textContent='Enter a valid email'; newsletterMsg.classList.remove('text-success'); newsletterMsg.classList.add('text-danger'); return; } newsletterMsg.textContent='Thanks for subscribing!'; newsletterMsg.classList.remove('text-danger'); newsletterMsg.classList.add('text-success'); newsletterForm.reset(); });
+
+    // Countdown toggle (small)
+    let countdownInterval = null;
+    document.getElementById('countdownToggle').addEventListener('click', ()=>{
+      if(countdownInterval){ clearInterval(countdownInterval); countdownInterval = null; document.getElementById('main-date').textContent = mainConcertDate.toLocaleString(); document.getElementById('countdownToggle').textContent='Show Countdown'; return; }
+      document.getElementById('countdownToggle').textContent='Hide Countdown';
+      countdownInterval = setInterval(()=>{
+        const now = new Date(); const diff = mainConcertDate - now;
+        if(diff <= 0){ document.getElementById('main-date').textContent='Concert Night!'; clearInterval(countdownInterval); countdownInterval = null; document.getElementById('countdownToggle').textContent='Show Countdown'; return; }
+        const d = Math.floor(diff/86400000), h = Math.floor(diff%86400000/3600000), m = Math.floor(diff%3600000/60000), s = Math.floor(diff%60000/1000);
+        document.getElementById('main-date').textContent = `${d}d ${h}h ${m}m ${s}s`;
+      }, 1000);
+    });
+
+    // Toast helper
+    function showToast(message, type='success'){
+      const wrap = document.getElementById('toastWrap');
+      const t = document.createElement('div');
+      const bg = type === 'success' ? 'text-bg-success' : (type === 'danger' ? 'text-bg-danger' : 'text-bg-secondary');
+      t.className = `toast align-items-center show ${bg} mb-2`;
+      t.role = 'alert';
+      t.innerHTML = `<div class="d-flex"><div class="toast-body" style="min-width:220px">${message}</div><button type="button" class="btn-close btn-close-white ms-2 me-2" aria-label="Close"></button></div>`;
+      wrap.appendChild(t);
+      t.querySelector('.btn-close').addEventListener('click', ()=> t.remove());
+      setTimeout(()=>{ try { t.remove(); } catch(e){} }, 4500);
+    }
+
+    // small utility
+    function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
+
+    // Particles / visualizer (canvas) - colorful floating orbs
+    (function particles(){
+      const canvas = document.getElementById('particles-canvas');
+      const ctx = canvas.getContext('2d');
+      let w = canvas.width = innerWidth, h = canvas.height = innerHeight;
+      window.addEventListener('resize', ()=>{ w = canvas.width = innerWidth; h = canvas.height = innerHeight; });
+      const orbs = [];
+      function rand(min,max){ return Math.random()*(max-min)+min; }
+      for(let i=0;i<36;i++){
+        orbs.push({ x: rand(0,w), y: rand(0,h), vx: rand(-0.2,0.2), vy: rand(-0.2,0.2), r: rand(2,18), hue: Math.random()*360, life: rand(200,800) });
+      }
+      function draw(){
+        ctx.clearRect(0,0,w,h);
+        orbs.forEach(o=>{
+          o.x += o.vx; o.y += o.vy; o.life--;
+          if(o.x < -50) o.x = w+50; if(o.x > w+50) o.x = -50;
+          if(o.y < -50) o.y = h+50; if(o.y > h+50) o.y = -50;
+          ctx.beginPath();
+          const g = ctx.createRadialGradient(o.x,o.y,o.r*0.1,o.x,o.y,o.r*2);
+          g.addColorStop(0, `hsla(${o.hue},100%,70%,0.35)`);
+          g.addColorStop(0.6, `hsla(${(o.hue+60)%360},100%,60%,0.12)`);
+          g.addColorStop(1, `transparent`);
+          ctx.fillStyle = g; ctx.arc(o.x,o.y,o.r,0,Math.PI*2); ctx.fill();
+          if(o.life < 0){ o.x = rand(0,w); o.y = rand(0,h); o.life = rand(200,800); o.hue = Math.random()*360; o.r = rand(2,18); }
+        });
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
+    // initial tiny floating music notes for vibe (decorative)
+    (function notes(){
+      const notes = ['♪','♫','♬','♩'];
+      for(let i=0;i<8;i++){
+        const n = document.createElement('div'); n.className='note'; n.textContent = notes[i%notes.length];
+        n.style.left = `${5 + Math.random()*90}%`;
+        n.style.top = `${10 + Math.random()*70}%`;
+        n.style.fontSize = `${12 + Math.random()*28}px`;
+        n.style.opacity = `${0.06 + Math.random()*0.18}`;
+        n.style.transform = `translateY(${Math.random()*20}px)`;
+        document.body.appendChild(n);
+        (function(el,delay){
+          setTimeout(()=> {
+            setInterval(()=>{ el.style.transform = `translateY(${(Math.random()*40)-20}px)`; el.style.left = `${5 + Math.random()*90}%`; }, 1800 + Math.random()*1800);
+          }, delay);
+        })(n, i*300);
+      }
+    })();
+
+    // accessibility & small UX
+    document.addEventListener('keydown', (e)=>{ if(e.key==='/' && document.activeElement.tagName!=='INPUT') document.getElementById('filterDate').focus(); });
+    window.addEventListener('load', ()=>{ document.querySelector('.pulse-btn').focus(); if(location.hash==='#events') setTimeout(()=>document.getElementById('events').scrollIntoView(),300); });
+
+  </script>
+</body>
+</html>

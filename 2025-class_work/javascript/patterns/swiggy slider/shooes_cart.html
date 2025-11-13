@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Shoe Cart Component (HTML + CSS)</title>
+    <style>
+        /* ====== Reset & base ====== */
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+            background: #f6f8fb;
+            margin: 24px;
+            color: #111827;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        /* ====== Card ====== */
+        .shoe-card {
+            width: 360px;
+            background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+            border-radius: 14px;
+            box-shadow: 0 10px 30px rgba(20, 30, 60, 0.08);
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 140px 1fr;
+            gap: 16px;
+            padding: 18px;
+        }
+
+        /* shoe image */
+        .shoe-image {
+            border-radius: 10px;
+            background: #f3f6fb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px;
+        }
+
+        .shoe-image img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            transform: rotate(-10deg);
+            filter: drop-shadow(0 8px 20px rgba(59, 130, 246, 0.08));
+        }
+
+        /* details */
+        .shoe-body {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .shoe-title {
+            font-weight: 700;
+            font-size: 1.05rem;
+            margin: 0;
+            letter-spacing: -0.2px;
+        }
+
+        .shoe-sub {
+            font-size: 0.86rem;
+            color: #6b7280;
+            margin-top: -2px;
+        }
+
+        /* price + rating row */
+        .row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-top: 6px;
+        }
+
+        .price {
+            font-weight: 800;
+            font-size: 1.15rem;
+            color: #0f172a;
+        }
+
+        .old-price {
+            font-weight: 600;
+            color: #9ca3af;
+            text-decoration: line-through;
+            font-size: 0.9rem;
+            margin-left: 8px;
+        }
+
+        .rating {
+            display: flex;
+            gap: 4px;
+            font-size: 0.9rem;
+            color: #f59e0b;
+            align-items: center;
+        }
+
+        /* size selector (radios styled) */
+        .sizes {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .sizes input[type="radio"] {
+            display: none;
+        }
+
+        .sizes label {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 36px;
+            border-radius: 8px;
+            border: 1px solid #e6eef8;
+            background: transparent;
+            cursor: pointer;
+            font-weight: 600;
+            color: #0f172a;
+            transition: all .18s ease;
+        }
+
+        .sizes input[type="radio"]:checked+label {
+            background: linear-gradient(90deg, #2563eb, #7c3aed);
+            color: #fff;
+            border-color: transparent;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.12);
+        }
+
+        /* quantity + add button row */
+        .actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-top: 12px;
+        }
+
+        .qty {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #fff;
+            border-radius: 10px;
+            padding: 6px 8px;
+            border: 1px solid #e6eef8;
+            font-weight: 600;
+        }
+
+        .qty input[type="number"] {
+            width: 56px;
+            border: 0;
+            outline: 0;
+            text-align: center;
+            font-weight: 700;
+            font-size: 0.98rem;
+            -moz-appearance: textfield;
+        }
+
+        .qty input[type="number"]::-webkit-outer-spin-button,
+        .qty input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .add-btn {
+            margin-left: auto;
+            background: linear-gradient(90deg, #111827, #0f172a);
+            color: #fff;
+            border: none;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(3, 7, 18, 0.08);
+            transition: transform .12s ease, opacity .12s ease;
+        }
+
+        .add-btn:active {
+            transform: translateY(1px) scale(.999);
+        }
+
+        .add-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* small meta row */
+        .meta {
+            margin-top: 10px;
+            font-size: 0.82rem;
+            color: #6b7280;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        /* responsive */
+        @media (max-width:420px) {
+            .shoe-card {
+                width: 100%;
+                grid-template-columns: 1fr;
+            }
+
+            .add-btn {
+                width: 100%;
+                margin-left: 0;
+            }
+
+            .actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!--
+    Shoe Card component (no JS)
+    - product id: data-product-id (use to identify product in your JS)
+    - add-to-cart button has id "addToCart" for JS to hook
+    - quantity input has id "qty"
+    - size radios have name "size" and data-size attributes
+  -->
+    <article class="shoe-card" data-product-id="shoe-001">
+        <div class="shoe-image" aria-hidden="true">
+            <!-- replace src with your shoe image -->
+            <img src="https://images.meesho.com/images/products/133001343/s0zms_512.avif?width=512"
+                alt="Running shoe — product image">
+        </div>
+
+        <div class="shoe-body">
+            <h3 class="shoe-title">Falcon Runner 3</h3>
+            <div class="shoe-sub">Lightweight running shoes — breathable mesh</div>
+
+            <div class="row" aria-hidden="false">
+                <div>
+                    <span class="price" id="price">₹3,499</span>
+                    <span class="old-price">₹4,299</span>
+                </div>
+                <div class="rating" title="4.6 out of 5">★ 4.6</div>
+            </div>
+
+            <!-- Sizes: radios for easy JS selection -->
+            <div class="sizes" role="tablist" aria-label="Choose size">
+                <input type="radio" id="size-7" name="size" value="7" checked>
+                <label for="size-7" data-size="7">7</label>
+
+                <input type="radio" id="size-8" name="size" value="8">
+                <label for="size-8" data-size="8">8</label>
+
+                <input type="radio" id="size-9" name="size" value="9">
+                <label for="size-9" data-size="9">9</label>
+
+                <input type="radio" id="size-10" name="size" value="10">
+                <label for="size-10" data-size="10">10</label>
+            </div>
+
+            <!-- Quantity + Add to Cart -->
+            <div class="actions">
+                <div class="qty" aria-label="Quantity selector">
+                    <span style="font-size:0.86rem;color:#6b7280">Qty</span>
+                    <!-- number input so JS can read .value. min=1 -->
+                    <input id="qty" name="quantity" type="number" value="1" min="1" />
+                </div>
+
+                <!-- Add to cart button (hook JS here) -->
+                <button id="addToCart" class="add-btn" type="button" data-action="add-to-cart">
+                    Add to cart
+                </button>
+            </div>
+
+            <div class="meta">
+                <span>Free shipping over ₹2,000</span>
+                <span>30-day returns</span>
+            </div>
+        </div>
+    </article>
+
+    <!-- ====== Where to hook JS (example) ======
+    - read product id:  document.querySelector('.shoe-card').dataset.productId
+    - quantity: document.getElementById('qty').value
+    - chosen size: document.querySelector('input[name="size"]:checked').value
+    - add button: document.getElementById('addToCart').addEventListener('click', ...)
+  -->
+</body>
+<script>
+    // document.addEventListener('click'=>
+        
+    // )
+    
+</script>
+
+</html>

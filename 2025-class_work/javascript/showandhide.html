@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>document</title>
+</head>
+
+<body>
+  <form action=" " method="get">
+
+    <input type="password" name="password" id="password" />
+    <span id="showpwd">Show</span>
+    <p id="disp"></p>
+  </form>
+  <script>
+    document
+      .getElementById("showpwd")
+      .addEventListener("click", function () {
+       
+        console.log(this.innerHTML);
+        if (this.innerHTML == 'Show') {
+          
+          this.innerHTML = "Hide"
+          
+          document.getElementById("password").type="text";
+
+        } else {
+         
+          this.innerHTML = "Show"
+          document.getElementById("password").type="password";
+        }
+      });
+   
+  </script>
+
+</body>
+
+</html>

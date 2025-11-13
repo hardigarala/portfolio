@@ -1,0 +1,183 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create and Remove Element</title>
+</head>
+<body>
+    <h1>JavaScript</h1>
+    <div id="parent"></div>
+<media>
+    <script>
+       let parent = document.getElementById("parent")
+
+        // let para = document.createElement("p")
+
+        // console.log(para);
+
+        // let text = document.createTextNode("Namaste Bharat")
+        // let text_new = document.createTextNode("Namaste Bharat Mata")
+        
+        // console.log(text);
+
+
+        // para.appendChild(text)
+        // parent.appendChild(para)
+        // // para.removeChild(text)
+        // para.replaceChild(text_new, text)
+
+
+        
+        
+        
+    </script>
+</body>
+</html> -->
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modification in Element</title>
+
+
+    <!-- Internal CSS  -->
+
+    <style>
+        .box {
+            background-color: blue;
+            height: 100px;
+        }
+
+        .dark_theme {
+            background-color: black;
+            color: aliceblue;
+        }
+
+        .btn1 {
+            background-color: brown;
+        }
+        .btn2 {
+            background-color: rgb(106, 42, 165);
+        }
+        .btn3 {
+            background-color: rgb(112, 165, 42);
+        }
+        .btn4 {
+            background-color: rgb(42, 165, 144);
+        }
+        .btn5 {
+            background-color: rgb(165, 42, 138);
+        }
+        .btn6 {
+            background-color: rgb(165, 42, 42);
+        }
+          .btn7 {
+            background-color: rgb(147, 165, 42);
+        }
+          .btn8 {
+            background-color: rgb(151, 42, 165);
+        }
+    </style>
+</head>
+
+<body id="body">
+    <h1>JavaScript</h1>
+    <div id="parent"></div>
+
+
+    <button onclick="changeTheme()">click</button>
+    <button class="btn" ondblclick="changebuttoncolor('ondblclick')">double click</button>
+     <button class="btn" onmousedown="changebuttoncolor('onmousedown')">mouse down</button>
+    <button class="btn" onmouseenter="changebuttoncolor('onmouseenter')">mouse enter</button>
+    <button class="btn" onmouseleave="changebuttoncolor('onmouseleave')">mouse leave</button>
+    <button class="btn" onmousemove="changebuttoncolor('onmousemove')">mouse move</button>
+    <button class="btn" onmouseover="changebuttoncolor('onmouseover')">mouse over</button>
+    <button class="btn" onmouseout="changebuttoncolor('onmouseout')">mouse out</button> 
+    <button class="btn" onmouseup="changebuttoncolor('onmouseup')">mouse up</button> 
+    <button class="btn" onkeyup="changekeyTheme('onkeyup')">key up</button> 
+    <button class="btn" onkeydown="changekeyTheme('onkeydown')">key down</button> 
+    <button class="btn" onkeypress="changekeyTheme('onkeypress')">key press</button> 
+    
+
+
+
+    <script>
+        let parent = document.getElementById("parent")
+        let body = document.getElementById("body")
+        let colorbutton = document.getElementsByClassName("btn")
+
+
+        // let att_id = parent.getAttribute("id")
+        // let att_class = parent.getAttribute("class")
+
+        // console.log(att_id);
+        // console.log(att_class);
+
+        // let set_class = parent.setAttribute("class", "box")
+
+        // let has_class = parent.hasAttribute("class")
+        // console.log(has_class);
+
+
+        // body.classList.add("dark_theme")
+        // body.classList.remove("dark_theme")
+
+        
+
+
+        function changeTheme() {
+            body.classList.toggle("dark_theme") 
+        }
+        function changekeyTheme() {
+            body.classList.toggle("dark_theme") 
+        }
+        function changebuttoncolor(a) {
+
+            if ( a == "ondblclick") {
+                
+                colorbutton[0].classList.toggle("btn1") 
+            }else if( a == "onmousedown"){
+
+                colorbutton[1].classList.toggle("btn2") 
+            }else if(a=="onmouseenter"){
+
+                colorbutton[2].classList.toggle("btn3") 
+            }
+            else if(a=="onmouseleave"){
+
+                colorbutton[3].classList.toggle("btn4") 
+            }
+            else if(a=="onmousemove"){
+
+                colorbutton[4].classList.toggle("btn5") 
+            }
+               else if(a=="onmouseover"){
+
+                colorbutton[5].classList.toggle("btn6") 
+            }
+               else if(a=="onmouseup"){
+
+                colorbutton[6].classList.toggle("btn7") 
+            }
+            else if(a=="onmouseout"){
+
+                colorbutton[7].classList.toggle("btn8") 
+            }
+            else{
+                document.writeln("not avaible")
+            }
+        }
+        // function changebuttoncolor() {
+        //     document.querySelector(".btn").classList.toggle("btn1");
+        // }
+        //      function changebuttonsize() {
+        //     document.querySelector(".btn2").classList.toggle("btn1");
+        // }
+
+    </script>
+</body>
+
+</html>
